@@ -1,10 +1,14 @@
 name: Governance
 
 # eng-principles holds itself to the check it gives every project
-# (ENG-DEC-009), and runs the hook tests.
+# (ENG-DEC-009), and runs the hook tests. It also runs on every push to main
+# and stable, so the tests are run after a merge (ENG-STD-008 ci_green); the
+# commit check runs on pull requests only.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main, stable]
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
       - run: shellcheck -s sh hooks/check-pr hooks/check-questions hooks/commit-msg hooks/install hooks/pre-push hooks/test
       - run: shfmt -d -i 4 -ci -sr hooks/check-pr hooks/check-questions hooks/commit-msg hooks/install hooks/pre-push hooks/test
   commit-check:
+    if: github.event_name == 'pull_request'
     uses: ./.github/workflows/commit-check.yml
     with:
       config: hooks
