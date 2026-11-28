@@ -7,3 +7,5 @@ refactor
 docs
 chore
 design
+# Added by this project (ENG-STD-005 §1.2): workflow and CI changes.
+ci

@@ -28,7 +28,7 @@ the short version.
 
 - **Branch:** `type/ANCHOR-description`, from `main`. Never commit to `main`.
 - **Title and every commit:** `type(scope): description — ANCHOR`.
-  - Types: feat, fix, test, refactor, docs, chore, design.
+  - Types: feat, fix, test, refactor, docs, chore, design, and `ci` for workflow changes (this repository adds it; ENG-STD-005 §1.2).
   - An anchor is a register entry that exists: `ENG-DEC-016`, `ENG-STD-009`,
     `ENG-P-14`, `Q-016`.
 - **Install the hooks once per clone:** `hooks/install`. Never bypass them.
