@@ -33,11 +33,12 @@ the short version.
     `ENG-P-14`, `Q-016`.
 - **Install the hooks once per clone:** `hooks/install`. Never bypass them.
 - **No co-author or tool-attribution lines** in commits or the description.
-- **Merging** (AGENTS.md: Roles), effective when the `stable` branch exists:
+- **Merging** (AGENTS.md: Roles):
   a pull request merges into `main` once every required check passes and no
   question is OPEN. A pull request labelled `security` waits for the
-  governor. The governor promotes `main` → `stable` and tags releases there.
-  Until `stable` exists, the governor merges into `main`.
+  governor. A pull request that only records a governor's ruling also needs
+  the master review's ok (ENG-DEC-022). The governor promotes `main` → `stable`
+  and tags releases there.
 
 ## Checks you can run locally
 
