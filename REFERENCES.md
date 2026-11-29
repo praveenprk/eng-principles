@@ -23,7 +23,7 @@ reads (HTTP 403), so ISO editions are confirmed by a human or through a national
 | ISO/IEC/IEEE 42010 | Stakeholders, concerns, and views for architecture | ENG-STD-003 §7 | Formal ADL/metamodel | iso.org (returned 403) | unverified: edition not confirmed. Procurement |
 | SOLID (Martin) | Five design rules, made testable. One expression of the Unix ground, not the ground | ENG-STD-003 §1–5 | — | Martin, books | secondary. Procurement |
 | Clean Code (Martin) | Naming, functions, comments, errors | ENG-STD-004 | Numeric dogma; our limits are defaults | Martin, Clean Code (2008), book | secondary. Procurement |
-| ISO/IEC 25010:2023 | Nine product-quality characteristics | ENG-STD-007 | Quality-in-use model (for now) | iso.org (returned 403) | unverified: the nine characteristics not read at source. Procurement |
+| ISO/IEC 25010:2023 | Nine product-quality characteristics | ENG-STD-007, ENG-STD-004 (maintainability) | Quality-in-use model (for now) | iso.org (returned 403) | unverified: the nine characteristics not read at source. Procurement |
 | ISO/IEC/IEEE 29119 | Test vocabulary, test-basis traceability | ENG-STD-007 | Documentation set | iso.org (returned 403) | unverified. Procurement |
 | ISO 9001:2015 | Control of changes (§8.5.6), documented information (§7.5) | ENG-STD-005, 006 | QMS certification | iso.org (returned 403) | unverified: clause numbers §8.5.6, §7.5 not read at source. Procurement |
 | ISO/IEC 27001:2022 | Statement of Applicability shape → ICS | ENG-STD-006 | ISMS | iso.org (returned 403) | unverified. Procurement |
