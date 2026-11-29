@@ -6,6 +6,9 @@
 2. audit/projects.json names only known kinds and known check ids.
 3. render.py renders a fixture report, including a private and an
    unreadable project, and leaks no evidence for the private one.
+4. CONFORMANCE.md keeps the rules its header states: statuses use the
+   ENG-STD-006 §2.4 vocabulary, and every non-"not assessed" row cites
+   evidence.
 
 Usage: python3 audit/selftest.py      Exit: 0 all pass, 1 any failure.
 Substrate: Python 3.11+ standard library. No network.
@@ -55,6 +58,39 @@ for p in cfg["projects"]:
             o["status"] in ("pass", "fail", "n/a", "not assessed") and o["why"],
             f"{p['name']}: override has a status and a reason",
         )
+
+# CONFORMANCE.md states its own rules in its header: the status vocabulary
+# (ENG-STD-006 §2.4) and "Every non-'not assessed' row cites evidence."
+conformance = open(os.path.join(HERE, "..", "CONFORMANCE.md"), encoding="utf-8").read()
+VOCAB = ("conformant", "partial", "not yet", "n/a", "not assessed")
+
+
+def conformance_rows(text):
+    """(standard, status, evidence) cells of each ENG-STD row of a CONFORMANCE table."""
+    rows = []
+    for line in text.splitlines():
+        if line.startswith("| ENG-STD-"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)][1:-1]
+            rows.append((cells[0], cells[1], cells[2]) if len(cells) >= 3 else ("<row>", "malformed", "—"))
+    return rows
+
+
+rows = conformance_rows(conformance)
+check(len(rows) >= 35, f"CONFORMANCE.md read: {len(rows)} ENG-STD rows, five projects x seven standards")
+check(
+    all(s in VOCAB for _, s, _ in rows),
+    "every CONFORMANCE.md status uses the ENG-STD-006 §2.4 vocabulary",
+)
+check(
+    all(e and e != "—" for _, s, e in rows if s != "not assessed"),
+    "every non-'not assessed' CONFORMANCE.md row cites evidence",
+)
+bad = conformance_rows("| ENG-STD-001 X | compliant | — |\n| ENG-STD-002 Y | not yet | — |\n")
+check(not all(s in VOCAB for _, s, _ in bad), "a status outside the vocabulary is caught (vector)")
+check(
+    not all(e and e != "—" for _, s, e in bad if s != "not assessed"),
+    "a row that cites no evidence is caught (vector)",
+)
 
 secret = "SECRET-EVIDENCE-TEXT"
 
