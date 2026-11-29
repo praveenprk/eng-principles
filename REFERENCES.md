@@ -3,7 +3,7 @@
 
 These are reference models (CHARTER: External Standards). No certification is claimed.
 
-Each row names its source and how far it was verified (ENG-DEC-019): **primary**, read at the
+Each row names its source and how far it was verified (ENG-DEC-020): **primary**, read at the
 source; **abstract-only**, paywalled and read from the official listing or abstract;
 **secondary**, not seen at the source; **unverified**, no adequate source read. Dates are 2026-11-23
 unless stated. Standards to be bought are in docs/PROCUREMENT.md. iso.org refuses automated
