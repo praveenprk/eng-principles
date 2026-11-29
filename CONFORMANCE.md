@@ -1,7 +1,7 @@
 # CONFORMANCE.md
 # Cross-project conformance against ENG-STD-*
 # Vocabulary: conformant / partial / not yet / n/a / not assessed (ENG-STD-006 §2.4)
-# Every non-"not assessed" row cites evidence. Date of last update: 2026-11-28
+# Every non-"not assessed" row cites evidence. Date of last update: 2026-11-29
 
 
 ## Maturity (ENG-STD-009)
@@ -16,7 +16,7 @@ One row per deliverable, each with the date it was read (ENG-STD-009 §4.2).
 | contextos factory | software | L2 | 2026-11-23 | Private repository, read 2026-11-23: a supervisor and a state machine; one committed run. No tests of the supervisor; other runs' records are not committed, so no one else can check them | L3: tests of the supervisor against the state machine, passing on real work items |
 | agent-dispatch-protocol | specification | L2 | 2026-11-23 | 5167c83: ADP-0/1/2; 101 conformance vector files checked against JSON schemas in CI; no implementation | L3: one implementation passes every vector (ADP issue #28) |
 | factory-protocol | documentation | L2 | 2026-11-23 | 1340fa7: describes the contextos factory (row above) | L3: the factory reaches L3 |
-| eng-principles audit | software | L3 | 2026-11-23 | d887b6c: audit/selftest.py in CI; runs daily against six real repositories; dashboard deployed to GitHub Pages. Runs are not committed: dashboard.yml deploys and commits nothing | L4: a dated, committed record of audit runs |
+| eng-principles audit | software | L3 | 2026-11-23 | d887b6c: audit/selftest.py in CI; runs daily against six real repositories; dashboard deployed to GitHub Pages. Run records are opened as dated pull requests by audit-runs.yml (audit/runs/YYYY-MM-DD.json, redacted; PR #30, PR #31); dashboard.yml itself deploys and commits nothing | L4: a dated, committed record of audit runs |
 | eng-principles standards | documentation | L2 | 2026-11-23 | Takes the level of what it describes: the governed deliverables, lowest L2 (ADP, factory) | L3: every governed deliverable at L3 |
 
 ## contextos
