@@ -46,6 +46,13 @@ the short version.
 sh hooks/test                 # hook tests
 sh hooks/check-questions      # fails while a question is OPEN
 python3 audit/selftest.py     # audit self-test, offline
+# CI's lint job (governance.yml, job lint) also runs, on the files you touch:
+ruff format --check audit/
+ruff check audit/
+shellcheck -s sh hooks/check-pr hooks/check-questions hooks/commit-msg \
+  hooks/install hooks/pre-push hooks/test
+shfmt -d -i 4 -ci -sr hooks/check-pr hooks/check-questions hooks/commit-msg \
+  hooks/install hooks/pre-push hooks/test
 ```
 
 ## Citations
