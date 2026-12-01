@@ -44,7 +44,7 @@ jobs:
       # Minted only after the audit, so no step holds both the read token and
       # this write token; only the next step uses it.
       - id: app
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.AUDIT_RUNS_APP_ID }}
           private-key: ${{ secrets.AUDIT_RUNS_APP_KEY }}
