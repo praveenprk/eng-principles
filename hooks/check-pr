@@ -28,7 +28,8 @@
 # dependabot[bot] is checked differently. Its title must have Dependabot's
 # version-bump shape, with a type from `types`. A commit whose git author is
 # Dependabot, which GitHub signed (listed in ENG_SIGNED_FILE), and whose
-# message has that shape needs no anchor; any other
+# message has that shape (for a long dependency name, the from/to pair is in
+# the body: see is_bump_commit) needs no anchor; any other
 # commit in the range is checked as usual. The description is not checked:
 # it is generated release notes from upstream. Locally PR_AUTHOR is unset, so
 # every message gets the usual check.
@@ -59,6 +60,20 @@ types=$(grep -v '^#' "$config/types" | grep . | paste -sd'|' -)
 bump="^($types)(\([A-Za-z0-9_./-]+\))?: ([Bb]ump [^ ]+ from [^ ]+ to [^ ]+|[Bb]ump the [^ ]+ group( across [0-9]+ directories)? with [0-9]+ updates?|[Uu]pdate [^ ]+ requirement from [^ ]+ to [^ ]+)( in [^ ]+)?$"
 
 is_bump() { printf '%s\n' "$1" | grep -qE "$bump"; }
+
+# When the dependency name is long, Dependabot keeps "from X to Y" out of the
+# commit subject ("type(scope): bump NAME") and writes it in the body as
+# "Bumps [NAME](link) from X to Y." The pull request title keeps the full
+# shape. Such a commit has the version-bump shape when its body names the same
+# dependency with a from/to pair.
+is_bump_commit() { # is_bump_commit <sha>
+    s=$(git log -1 --format=%s "$1")
+    is_bump "$s" && return 0
+    printf '%s\n' "$s" | grep -qE "^($types)(\([A-Za-z0-9_./-]+\))?: [Bb]ump [^ ]+$" || return 1
+    dep=${s##* }
+    git log -1 --format=%b "$1" | grep -F "Bumps [$dep](" |
+        grep -qE '^Bumps \[[^]]+\]\([^ )]+\) from [^ ]+ to [^ ]+\.?$'
+}
 
 if [ "${PR_AUTHOR:-}" = "dependabot[bot]" ]; then
     n=$((n + 1))
@@ -92,7 +107,7 @@ for sha in $(git rev-list --no-merges --reverse "${BASE:?BASE not set}..${HEAD:?
     if [ "${PR_AUTHOR:-}" = "dependabot[bot]" ] &&
         [ "$(git log -1 --format=%ae "$sha")" = "$dependabot_email" ] &&
         [ -n "${ENG_SIGNED_FILE:-}" ] && grep -qx "$sha" "$ENG_SIGNED_FILE" &&
-        is_bump "$(git log -1 --format=%s "$sha")"; then
+        is_bump_commit "$sha"; then
         n=$((n + 1))
         printf 'ok %s (dependabot version bump)\n' "$label"
         continue
