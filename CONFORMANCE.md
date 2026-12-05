@@ -1,7 +1,7 @@
 # CONFORMANCE.md
 # Cross-project conformance against ENG-STD-*
 # Vocabulary: conformant / partial / not yet / n/a / not assessed (ENG-STD-006 §2.4)
-# Every non-"not assessed" row cites evidence. Date of last update: 2026-11-29
+# Every non-"not assessed" row cites evidence. Date of last update: 2026-12-06
 
 
 ## Maturity (ENG-STD-009)
