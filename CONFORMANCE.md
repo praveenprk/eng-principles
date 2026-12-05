@@ -16,7 +16,7 @@ One row per deliverable, each with the date it was read (ENG-STD-009 §4.2).
 | contextos factory | software | L2 | 2026-11-23 | Private repository, read 2026-11-23: a supervisor and a state machine; one committed run. No tests of the supervisor; other runs' records are not committed, so no one else can check them | L3: tests of the supervisor against the state machine, passing on real work items |
 | agent-dispatch-protocol | specification | L2 | 2026-11-23 | 5167c83: ADP-0/1/2; 101 conformance vector files checked against JSON schemas in CI; no implementation | L3: one implementation passes every vector (ADP issue #28) |
 | factory-protocol | documentation | L2 | 2026-11-23 | 1340fa7: describes the contextos factory (row above) | L3: the factory reaches L3 |
-| eng-principles audit | software | L4 | 2026-11-30 | 1c37208: audit/runs/2026-11-30.json is a dated, committed record of audit run inputs, results and issues | L5: use beyond the author and tracked incidents, per ENG-STD-009 §3.1 |
+| eng-principles audit | software | L3 | 2026-11-30 | d887b6c: audit/selftest.py in CI; runs daily against six real repositories; dashboard deployed to GitHub Pages. Run records are opened as dated pull requests by audit-runs.yml (audit/runs/YYYY-MM-DD.json, redacted; PR #30, PR #31); dashboard.yml itself deploys and commits nothing. 1c37208: audit/runs/2026-11-30.json records the project list, head SHAs and per-check results | L4: more dated, committed run records are needed to show runs over time, per ENG-STD-009 §3.1 |
 | eng-principles standards | documentation | L2 | 2026-11-23 | Takes the level of what it describes: the governed deliverables, lowest L2 (ADP, factory) | L3: every governed deliverable at L3 |
 
 ## contextos
