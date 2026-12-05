@@ -30,7 +30,15 @@ make them stricter; they may never lower their bar (CHARTER: The bar).
 2. Create DECISIONS.md, VIOLATIONS.md, and an ICS (ENG-STD-006).
 3. Put the project's `types` and `anchors` in `scripts/hooks/` (copy them
    from `hooks/` and edit for the project's registers; add an `ISSUE - -`
-   line if issues are anchors). Call the shared check from a workflow,
+   line if issues are anchors). The base set of types is the seven of
+   ENG-STD-005 §1.2 (`feat`, `fix`, `test`, `refactor`, `docs`, `chore`,
+   `design`); this repository's `hooks/types` holds one more, `ci`, which
+   is this repository's own addition and is not part of the standard. A
+   project that wants `ci` adds it to its own `scripts/hooks/types` (it
+   MAY add types, ENG-STD-005 §1.2); a project that does not want it
+   leaves it out. The `anchors` file lists the anchor sources of the
+   project that copies it, so each line must be changed to the project's
+   own registers. Call the shared check from a workflow,
    pinned to a full commit SHA (ENG-DEC-009, ENG-STD-005 §1.5):
    ```yaml
    on:
