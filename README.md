@@ -71,6 +71,17 @@ make them stricter; they may never lower their bar (CHARTER: The bar).
    `commit-check / questions` on `main`; a `security` label; say in
    AGENTS.md who merges where.
 
+## The audit
+
+The audit measures every project in `audit/projects.json` against ENG-STD-008's
+checks on the git host and records the evidence. Its result is published as a
+[dashboard](https://praveenprk.github.io/eng-principles/) on every merge to
+`main` and every day. Each run record is a dated file under `audit/runs/`,
+redacted so no evidence or commit from a private repository is published;
+`.github/workflows/audit-runs.yml` opens a pull request for each run. The
+governor merges each run record; only the governor merges here. The offline
+`audit/selftest.py` tests the audit and runs in CI.
+
 ## Changing this repository
 Every change needs an ENG-DEC entry. Commits follow ENG-STD-005 with ENG-* anchors.
 
