@@ -78,8 +78,7 @@ checks on the git host and records the evidence. Its result is published as a
 [dashboard](https://praveenprk.github.io/eng-principles/) on every merge to
 `main` and every day. Each run record is a dated file under `audit/runs/`,
 redacted so no evidence or commit from a private repository is published;
-`.github/workflows/audit-runs.yml` opens a pull request for each run. The
-governor merges each run record; only the governor merges here. The offline
+`.github/workflows/audit-runs.yml` opens a pull request for each run. The offline
 `audit/selftest.py` tests the audit and runs in CI.
 
 ## Changing this repository
