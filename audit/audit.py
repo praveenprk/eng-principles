@@ -212,7 +212,9 @@ def c_ci(r, x):
 
 
 def c_ci_green(r, x):
-    runs = gh(f"repos/{r.full}/commits/{r.default}/check-runs?per_page=100") or {}
+    runs = gh(f"repos/{r.full}/commits/{r.default}/check-runs?per_page=100")
+    if runs is None:
+        return result("not assessed", "check-runs unavailable; token needs Checks: read permission")
     done = [
         c
         for c in runs.get("check_runs", [])

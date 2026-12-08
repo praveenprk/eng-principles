@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -207,5 +208,24 @@ check(
 local = "    uses: ./.github/workflows/commit-check.yml\n"
 check(audit.shared_check_ref([local], home=True) == "pinned", "eng-principles calling its own check locally: pinned")
 check(audit.shared_check_ref([local]) is None, "another repository's local copy is not the shared check")
+
+# An unreadable check-runs endpoint is unknown, distinct from a successful
+# response containing no check runs.
+repo = SimpleNamespace(full="owner/repo", default="main")
+original_gh = audit.gh
+audit.gh = lambda path: None
+unreadable_ci = audit.c_ci_green(repo, {})
+check(
+    unreadable_ci
+    == {
+        "status": "not assessed",
+        "evidence": "check-runs unavailable; token needs Checks: read permission",
+    },
+    "ci_green is not assessed when check-runs cannot be read",
+)
+audit.gh = lambda path: {"check_runs": []}
+empty_ci = audit.c_ci_green(repo, {})
+check(empty_ci["status"] == "fail", "ci_green fails when readable check-runs response is empty")
+audit.gh = original_gh
 
 sys.exit(1 if failed else 0)
