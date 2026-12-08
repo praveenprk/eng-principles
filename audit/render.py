@@ -7,8 +7,8 @@ A private repository shows its name and statuses only, never evidence text
 
 Usage: audit/render.py report.json > site/index.html
        audit/render.py --public report.json > site/report.json
-The second form writes the report with private evidence removed; only that
-form may be published.
+The second form writes the report with private and unreadable repositories
+left out entirely; only that form may be published.
 Substrate: Python 3.11+ standard library.
 """
 
@@ -174,16 +174,14 @@ certification or compliance with any of them (ENG-DEC-004). Private repositories
 
 
 def public(report):
-    """The report as it may be published: a private repository keeps its name and
-    statuses, never evidence text or its HEAD commit (governor, 2026-11-18).
-    A repository this token cannot read is treated as private: redaction never
-    depends on readability."""
+    """The report as it may be published: public repositories only. A private
+    repository is left out entirely, name and statuses included, so the public
+    dashboard discloses nothing about it (governor, 2026-12-09, protecting IP;
+    supersedes the 2026-11-18 rule that kept names and statuses). A repository
+    this token cannot read is treated as private: leaving it out never depends
+    on readability."""
     out = json.loads(json.dumps(report))
-    for p in out["projects"]:
-        if p.get("private") or not p.get("readable", True):
-            p["head"] = ""
-            for c in p.get("checks", []):
-                c["evidence"] = ""
+    out["projects"] = [p for p in out["projects"] if not p.get("private") and p.get("readable", True)]
     return out
 
 
