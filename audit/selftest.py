@@ -228,4 +228,39 @@ empty_ci = audit.c_ci_green(repo, {})
 check(empty_ci["status"] == "fail", "ci_green fails when readable check-runs response is empty")
 audit.gh = original_gh
 
+# ADP's register ruling is specific to that repository and requires both paths.
+adp = SimpleNamespace(
+    full="praveenprk/agent-dispatch-protocol",
+    has=lambda *patterns: {
+        r"DEFECTS\.md": "DEFECTS.md",
+        r"proposals/.+": "proposals/ADP-0.md",
+    }.get(patterns[0]),
+)
+adp_registers = audit.c_registers(adp, {})
+check(
+    adp_registers
+    == {
+        "status": "pass",
+        "evidence": "DEFECTS.md and proposals/ (ADP-0 §4, §5) are ADP's registers; governor ruling 2026-12-09",
+    },
+    "ADP registers pass on the governor's ruling when both paths exist",
+)
+adp_missing = SimpleNamespace(
+    full=adp.full, has=lambda *patterns: None if patterns[0] == r"proposals/.+" else "DEFECTS.md"
+)
+check(audit.c_registers(adp_missing, {})["status"] == "fail", "ADP registers fail if proposals/ is absent")
+generic = SimpleNamespace(
+    full="owner/other",
+    paths=["DECISIONS.md", "VIOLATIONS.md", "CONFORMANCE.md"],
+    has=lambda *patterns: next(
+        (
+            p
+            for p in ("DECISIONS.md", "VIOLATIONS.md", "CONFORMANCE.md")
+            if any(re.fullmatch(pat, p, re.I) for pat in patterns)
+        ),
+        None,
+    ),
+)
+check(audit.c_registers(generic, {})["status"] == "pass", "other repositories retain the generic register check")
+
 sys.exit(1 if failed else 0)

@@ -687,3 +687,20 @@ Risk    : A reader can check contextos's evidence less precisely than
           finds the exact commits in the private repository's own
           history.
 Status  : ACCEPTED (governor's answer to Q-020 (A), 2026-11-28)
+
+---
+
+## ENG-DEC-024 — ADP's defect and proposal records satisfy the registers check
+
+Date    : 2026-12-09
+Refs    : ENG-STD-006 §2.4; audit/audit.py `registers`; agent-dispatch-protocol
+           DEFECTS.md and proposals/ (ADP-0 §4, §5)
+Decision: The agent-dispatch-protocol repository's `DEFECTS.md` and
+           `proposals/` are its violations and decisions registers for the
+           audit's `registers` check. The check passes when both paths exist,
+           with evidence citing this ruling.
+Reason  : The governor ruled first-hand in chat to the chief-of-staff
+           session on 2026-12-09 that these records satisfy ENG-STD-006.
+Risk    : The check establishes the presence of the two records; their
+           continued contents and use remain governed by ADP's process.
+Status  : ACCEPTED (governor, 2026-12-09)

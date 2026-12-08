@@ -5,13 +5,7 @@
     {"name": "phasectl", "kinds": ["python"]},
     {
       "name": "agent-dispatch-protocol",
-      "kinds": ["spec"],
-      "overrides": {
-        "registers": {
-          "status": "not assessed",
-          "why": "DEFECTS.md and proposals/ (ADP-0 §4, §5) stand in for violations and decisions; whether they satisfy ENG-STD-006 is not decided (CONFORMANCE.md)"
-        }
-      }
+      "kinds": ["spec"]
     },
     {
       "name": "contextos",
