@@ -256,7 +256,7 @@ audit.gh = fallback_gh(
 )
 actions_green = audit.c_ci_green(repo, {})
 check(
-    actions_green["status"] == "pass" and "1 workflow runs green" in actions_green["evidence"],
+    actions_green["status"] == "pass" and "1 workflow runs" in actions_green["evidence"],
     "ci_green passes on completed green Actions runs",
 )
 
@@ -304,7 +304,10 @@ audit.gh = fallback_gh(
 )
 status_green = audit.c_ci_green(repo, {})
 check(
-    status_green["status"] == "pass" and "Commit statuses" in status_green["evidence"],
+    status_green["status"] == "pass"
+    and "Commit statuses" in status_green["evidence"]
+    and "0 workflow runs" in status_green["evidence"]
+    and "1 commit statuses" in status_green["evidence"],
     "ci_green passes when commit statuses exist and none failed",
 )
 
@@ -320,6 +323,34 @@ no_verification = audit.c_ci_green(repo, {})
 check(
     no_verification["status"] == "fail" and "nothing verifies main" in no_verification["evidence"],
     "ci_green fails when neither fallback has verification",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": [{"status": "completed", "conclusion": "success", "name": "CI"}]}),
+        (status_path, {"statuses": [{"context": "deploy", "state": "failure"}]}),
+    ]
+)
+combined_red = audit.c_ci_green(repo, {})
+check(
+    combined_red["status"] == "fail" and "deploy" in combined_red["evidence"],
+    "ci_green fails on failing commit statuses even when Actions are green",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"statuses": []}),
+    ]
+)
+actions_unreadable = audit.c_ci_green(repo, {})
+check(
+    actions_unreadable["status"] == "not assessed" and "needs Actions: read" in actions_unreadable["evidence"],
+    "ci_green is not assessed when Actions is unreadable and statuses are empty",
 )
 audit.gh = original_gh
 

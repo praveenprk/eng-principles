@@ -230,25 +230,29 @@ def c_ci_green(r, x):
     status = gh(f"repos/{r.full}/commits/{r.default}/status")
     completed = [run for run in (actions or {}).get("workflow_runs", []) if run.get("status") == "completed"]
     statuses = (status or {}).get("statuses", [])
-    if actions is not None and completed:
-        bad = sorted(
-            {run["name"] for run in completed if run.get("conclusion") not in ("success", "skipped", "neutral")}
-        )
-        return ok(
-            not bad,
-            f"{len(completed)} workflow runs green on {r.default} HEAD (Actions; check-runs unreadable)",
-            "failing workflows on HEAD: " + ", ".join(bad),
-        )
-    if status is not None and statuses:
-        bad = sorted({item["context"] for item in statuses if item.get("state") in ("failure", "error")})
-        return ok(
-            not bad,
-            f"{len(statuses)} commit statuses on {r.default} HEAD (Commit statuses; check-runs unreadable)",
-            "failing contexts on HEAD: " + ", ".join(bad),
-        )
-    if actions is None and status is None:
-        return result("not assessed", "needs Actions: read and Commit statuses: read")
-    return result("fail", f"nothing verifies {r.default} after a merge: no checks ran on its HEAD")
+    if actions is None or status is None:
+        if not completed and not statuses:
+            missing = []
+            if actions is None:
+                missing.append("Actions: read")
+            if status is None:
+                missing.append("Commit statuses: read")
+            return result("not assessed", "needs " + " and ".join(missing))
+    elif not completed and not statuses:
+        return result("fail", f"nothing verifies {r.default} after a merge: no checks ran on its HEAD")
+
+    bad_workflows = {run["name"] for run in completed if run.get("conclusion") not in ("success", "skipped", "neutral")}
+    bad_statuses = {item["context"] for item in statuses if item.get("state") in ("failure", "error")}
+    evidence = (
+        f"{len(completed)} workflow runs and {len(statuses)} commit statuses checked on "
+        f"{r.default} HEAD (Actions and Commit statuses; check-runs unreadable)"
+    )
+    failures = []
+    if bad_workflows:
+        failures.append("failing workflows: " + ", ".join(sorted(bad_workflows)))
+    if bad_statuses:
+        failures.append("failing contexts: " + ", ".join(sorted(bad_statuses)))
+    return ok(not failures, evidence, "; ".join(failures))
 
 
 def c_required_checks(r, x):
