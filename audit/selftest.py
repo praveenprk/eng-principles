@@ -209,23 +209,118 @@ local = "    uses: ./.github/workflows/commit-check.yml\n"
 check(audit.shared_check_ref([local], home=True) == "pinned", "eng-principles calling its own check locally: pinned")
 check(audit.shared_check_ref([local]) is None, "another repository's local copy is not the shared check")
 
-# An unreadable check-runs endpoint is unknown, distinct from a successful
-# response containing no check runs.
+# ci_green preserves the check-runs path and falls back to Actions and commit
+# statuses only when that endpoint is unreadable.
 repo = SimpleNamespace(full="owner/repo", default="main")
 original_gh = audit.gh
 audit.gh = lambda path: None
 unreadable_ci = audit.c_ci_green(repo, {})
 check(
-    unreadable_ci
-    == {
-        "status": "not assessed",
-        "evidence": "check-runs unavailable; token needs Checks: read permission",
-    },
-    "ci_green is not assessed when check-runs cannot be read",
+    unreadable_ci == {"status": "not assessed", "evidence": "needs Actions: read and Commit statuses: read"},
+    "ci_green is not assessed when all three endpoints are unreadable",
 )
 audit.gh = lambda path: {"check_runs": []}
 empty_ci = audit.c_ci_green(repo, {})
 check(empty_ci["status"] == "fail", "ci_green fails when readable check-runs response is empty")
+
+
+def fallback_gh(responses):
+    return lambda path: next(
+        (
+            value
+            for prefix, value in sorted(responses, key=lambda item: len(item[0]), reverse=True)
+            if path.startswith(prefix)
+        ),
+        None,
+    )
+
+
+head_path = "repos/owner/repo/commits/main"
+actions_path = "repos/owner/repo/actions/runs?"
+status_path = "repos/owner/repo/commits/main/status"
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (
+            actions_path,
+            {
+                "workflow_runs": [
+                    {"status": "completed", "conclusion": "success", "name": "CI"},
+                    {"status": "in_progress", "conclusion": None, "name": "Still running"},
+                ]
+            },
+        ),
+        (status_path, None),
+    ]
+)
+actions_green = audit.c_ci_green(repo, {})
+check(
+    actions_green["status"] == "pass" and "1 workflow runs green" in actions_green["evidence"],
+    "ci_green passes on completed green Actions runs",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (
+            actions_path,
+            {
+                "workflow_runs": [
+                    {"status": "completed", "conclusion": "failure", "name": "Build"},
+                    {"status": "completed", "conclusion": "success", "name": "Tests"},
+                ]
+            },
+        ),
+        (status_path, None),
+    ]
+)
+actions_red = audit.c_ci_green(repo, {})
+check(
+    actions_red["status"] == "fail" and "Build" in actions_red["evidence"], "ci_green names failing Actions workflows"
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "failure", "statuses": [{"context": "lint", "state": "failure"}]}),
+    ]
+)
+status_red = audit.c_ci_green(repo, {})
+check(
+    status_red["status"] == "fail" and "lint" in status_red["evidence"], "ci_green names failing commit status contexts"
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": []}),
+        (status_path, {"state": "success", "statuses": [{"context": "build", "state": "success"}]}),
+    ]
+)
+status_green = audit.c_ci_green(repo, {})
+check(
+    status_green["status"] == "pass" and "Commit statuses" in status_green["evidence"],
+    "ci_green passes when commit statuses exist and none failed",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": []}),
+        (status_path, {"state": "success", "statuses": []}),
+    ]
+)
+no_verification = audit.c_ci_green(repo, {})
+check(
+    no_verification["status"] == "fail" and "nothing verifies main" in no_verification["evidence"],
+    "ci_green fails when neither fallback has verification",
+)
 audit.gh = original_gh
 
 sys.exit(1 if failed else 0)
