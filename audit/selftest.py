@@ -251,13 +251,13 @@ audit.gh = fallback_gh(
                 ]
             },
         ),
-        (status_path, None),
+        (status_path, {"state": "pending", "statuses": [], "total_count": 0}),
     ]
 )
 actions_green = audit.c_ci_green(repo, {})
 check(
     actions_green["status"] == "pass" and "1 workflow runs" in actions_green["evidence"],
-    "ci_green passes on completed green Actions runs",
+    "ci_green passes on completed green Actions runs and empty pending combined status",
 )
 
 audit.gh = fallback_gh(
@@ -315,15 +315,13 @@ audit.gh = fallback_gh(
         ("repos/owner/repo/commits/main/check-runs?", None),
         (head_path, {"sha": "abc123"}),
         (actions_path, None),
-        (status_path, {"state": "pending", "statuses": []}),
+        (status_path, {"state": "pending", "statuses": [], "total_count": 0}),
     ]
 )
 pending_aggregate = audit.c_ci_green(repo, {})
 check(
-    pending_aggregate["status"] in ("fail", "not assessed")
-    and "combined commit status is pending" in pending_aggregate["evidence"]
-    and "Actions" not in pending_aggregate["evidence"],
-    "ci_green rejects a pending aggregate status when Actions are unreadable",
+    pending_aggregate["status"] == "not assessed" and "needs Actions: read" in pending_aggregate["evidence"],
+    "ci_green does not treat an empty pending aggregate as evidence when Actions are unreadable",
 )
 
 audit.gh = fallback_gh(

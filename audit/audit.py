@@ -231,7 +231,8 @@ def c_ci_green(r, x):
     completed = [run for run in (actions or {}).get("workflow_runs", []) if run.get("status") == "completed"]
     statuses = (status or {}).get("statuses", [])
     aggregate_state = (status or {}).get("state")
-    aggregate_bad = aggregate_state in ("failure", "error", "pending")
+    has_statuses = bool(statuses) or (status or {}).get("total_count", 0) > 0
+    aggregate_bad = has_statuses and aggregate_state in ("failure", "error", "pending")
     if actions is None or status is None:
         if not completed and not statuses and not aggregate_bad:
             missing = []
