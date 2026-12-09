@@ -230,8 +230,10 @@ def c_ci_green(r, x):
     status = gh(f"repos/{r.full}/commits/{r.default}/status")
     completed = [run for run in (actions or {}).get("workflow_runs", []) if run.get("status") == "completed"]
     statuses = (status or {}).get("statuses", [])
+    aggregate_state = (status or {}).get("state")
+    aggregate_bad = aggregate_state in ("failure", "error", "pending")
     if actions is None or status is None:
-        if not completed and not statuses:
+        if not completed and not statuses and not aggregate_bad:
             missing = []
             if actions is None:
                 missing.append("Actions: read")
@@ -242,17 +244,25 @@ def c_ci_green(r, x):
         return result("fail", f"nothing verifies {r.default} after a merge: no checks ran on its HEAD")
 
     bad_workflows = {run["name"] for run in completed if run.get("conclusion") not in ("success", "skipped", "neutral")}
-    bad_statuses = {item["context"] for item in statuses if item.get("state") in ("failure", "error")}
+    bad_statuses = {item["context"] for item in statuses if item.get("state") in ("failure", "error", "pending")}
+    bad_aggregate = aggregate_bad
+    readable_sources = []
+    if actions is not None:
+        readable_sources.append("Actions")
+    if status is not None:
+        readable_sources.append("Commit statuses")
     evidence = (
-        f"{len(completed)} workflow runs and {len(statuses)} commit statuses checked on "
-        f"{r.default} HEAD (Actions and Commit statuses; check-runs unreadable)"
+        f"{len(completed)} workflow runs and {len(statuses)} commit statuses checked on {r.default} HEAD "
+        f"({', '.join(readable_sources)}; check-runs unreadable)"
     )
     failures = []
     if bad_workflows:
         failures.append("failing workflows: " + ", ".join(sorted(bad_workflows)))
     if bad_statuses:
-        failures.append("failing contexts: " + ", ".join(sorted(bad_statuses)))
-    return ok(not failures, evidence, "; ".join(failures))
+        failures.append("non-green contexts (failure, error, or pending): " + ", ".join(sorted(bad_statuses)))
+    if bad_aggregate:
+        failures.append(f"combined commit status is {aggregate_state}")
+    return ok(not failures, evidence, evidence + "; " + "; ".join(failures))
 
 
 def c_required_checks(r, x):

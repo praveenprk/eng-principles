@@ -298,6 +298,38 @@ audit.gh = fallback_gh(
     [
         ("repos/owner/repo/commits/main/check-runs?", None),
         (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "pending", "statuses": [{"context": "deploy", "state": "pending"}]}),
+    ]
+)
+pending_status_unreadable_actions = audit.c_ci_green(repo, {})
+check(
+    pending_status_unreadable_actions["status"] in ("fail", "not assessed")
+    and "pending" in pending_status_unreadable_actions["evidence"]
+    and "Actions" not in pending_status_unreadable_actions["evidence"],
+    "ci_green rejects pending statuses and identifies only the readable source",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "pending", "statuses": []}),
+    ]
+)
+pending_aggregate = audit.c_ci_green(repo, {})
+check(
+    pending_aggregate["status"] in ("fail", "not assessed")
+    and "combined commit status is pending" in pending_aggregate["evidence"]
+    and "Actions" not in pending_aggregate["evidence"],
+    "ci_green rejects a pending aggregate status when Actions are unreadable",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
         (actions_path, {"workflow_runs": []}),
         (status_path, {"state": "success", "statuses": [{"context": "build", "state": "success"}]}),
     ]
@@ -337,6 +369,23 @@ combined_red = audit.c_ci_green(repo, {})
 check(
     combined_red["status"] == "fail" and "deploy" in combined_red["evidence"],
     "ci_green fails on failing commit statuses even when Actions are green",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": [{"status": "completed", "conclusion": "success", "name": "CI"}]}),
+        (status_path, {"state": "pending", "statuses": [{"context": "deploy", "state": "pending"}]}),
+    ]
+)
+combined_pending = audit.c_ci_green(repo, {})
+check(
+    combined_pending["status"] in ("fail", "not assessed")
+    and "pending" in combined_pending["evidence"]
+    and "Actions" in combined_pending["evidence"]
+    and "Commit statuses" in combined_pending["evidence"],
+    "ci_green rejects pending statuses when Actions runs are green",
 )
 
 audit.gh = fallback_gh(
