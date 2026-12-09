@@ -213,17 +213,57 @@ def c_ci(r, x):
 
 def c_ci_green(r, x):
     runs = gh(f"repos/{r.full}/commits/{r.default}/check-runs?per_page=100")
-    if runs is None:
-        return result("not assessed", "check-runs unavailable; token needs Checks: read permission")
-    done = [
-        c
-        for c in runs.get("check_runs", [])
-        if c["status"] == "completed" and c["conclusion"] not in ("skipped", "neutral")
-    ]
-    if not done:
+    if runs is not None:
+        done = [
+            c
+            for c in runs.get("check_runs", [])
+            if c["status"] == "completed" and c["conclusion"] not in ("skipped", "neutral")
+        ]
+        if not done:
+            return result("fail", f"nothing verifies {r.default} after a merge: no checks ran on its HEAD")
+        bad = sorted({c["name"] for c in done if c["conclusion"] != "success"})
+        return ok(not bad, f"{len(done)} checks green on {r.default} HEAD", "failing on HEAD: " + ", ".join(bad))
+
+    head = gh(f"repos/{r.full}/commits/{r.default}")
+    sha = (head or {}).get("sha")
+    actions = gh(f"repos/{r.full}/actions/runs?head_sha={sha}&per_page=100") if sha else None
+    status = gh(f"repos/{r.full}/commits/{r.default}/status")
+    completed = [run for run in (actions or {}).get("workflow_runs", []) if run.get("status") == "completed"]
+    statuses = (status or {}).get("statuses", [])
+    aggregate_state = (status or {}).get("state")
+    has_statuses = bool(statuses) or (status or {}).get("total_count", 0) > 0
+    aggregate_bad = has_statuses and aggregate_state in ("failure", "error", "pending")
+    if actions is None or status is None:
+        if not completed and not statuses and not aggregate_bad:
+            missing = []
+            if actions is None:
+                missing.append("Actions: read")
+            if status is None:
+                missing.append("Commit statuses: read")
+            return result("not assessed", "needs " + " and ".join(missing))
+    elif not completed and not statuses:
         return result("fail", f"nothing verifies {r.default} after a merge: no checks ran on its HEAD")
-    bad = sorted({c["name"] for c in done if c["conclusion"] != "success"})
-    return ok(not bad, f"{len(done)} checks green on {r.default} HEAD", "failing on HEAD: " + ", ".join(bad))
+
+    bad_workflows = {run["name"] for run in completed if run.get("conclusion") not in ("success", "skipped", "neutral")}
+    bad_statuses = {item["context"] for item in statuses if item.get("state") in ("failure", "error", "pending")}
+    bad_aggregate = aggregate_bad
+    readable_sources = []
+    if actions is not None:
+        readable_sources.append("Actions")
+    if status is not None:
+        readable_sources.append("Commit statuses")
+    evidence = (
+        f"{len(completed)} workflow runs and {len(statuses)} commit statuses checked on {r.default} HEAD "
+        f"({', '.join(readable_sources)}; check-runs unreadable)"
+    )
+    failures = []
+    if bad_workflows:
+        failures.append("failing workflows: " + ", ".join(sorted(bad_workflows)))
+    if bad_statuses:
+        failures.append("non-green contexts (failure, error, or pending): " + ", ".join(sorted(bad_statuses)))
+    if bad_aggregate:
+        failures.append(f"combined commit status is {aggregate_state}")
+    return ok(not failures, evidence, evidence + "; " + "; ".join(failures))
 
 
 def c_required_checks(r, x):

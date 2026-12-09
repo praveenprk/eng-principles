@@ -214,23 +214,196 @@ local = "    uses: ./.github/workflows/commit-check.yml\n"
 check(audit.shared_check_ref([local], home=True) == "pinned", "eng-principles calling its own check locally: pinned")
 check(audit.shared_check_ref([local]) is None, "another repository's local copy is not the shared check")
 
-# An unreadable check-runs endpoint is unknown, distinct from a successful
-# response containing no check runs.
+# ci_green preserves the check-runs path and falls back to Actions and commit
+# statuses only when that endpoint is unreadable.
 repo = SimpleNamespace(full="owner/repo", default="main")
 original_gh = audit.gh
 audit.gh = lambda path: None
 unreadable_ci = audit.c_ci_green(repo, {})
 check(
-    unreadable_ci
-    == {
-        "status": "not assessed",
-        "evidence": "check-runs unavailable; token needs Checks: read permission",
-    },
-    "ci_green is not assessed when check-runs cannot be read",
+    unreadable_ci == {"status": "not assessed", "evidence": "needs Actions: read and Commit statuses: read"},
+    "ci_green is not assessed when all three endpoints are unreadable",
 )
 audit.gh = lambda path: {"check_runs": []}
 empty_ci = audit.c_ci_green(repo, {})
 check(empty_ci["status"] == "fail", "ci_green fails when readable check-runs response is empty")
+
+
+def fallback_gh(responses):
+    return lambda path: next(
+        (
+            value
+            for prefix, value in sorted(responses, key=lambda item: len(item[0]), reverse=True)
+            if path.startswith(prefix)
+        ),
+        None,
+    )
+
+
+head_path = "repos/owner/repo/commits/main"
+actions_path = "repos/owner/repo/actions/runs?"
+status_path = "repos/owner/repo/commits/main/status"
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (
+            actions_path,
+            {
+                "workflow_runs": [
+                    {"status": "completed", "conclusion": "success", "name": "CI"},
+                    {"status": "in_progress", "conclusion": None, "name": "Still running"},
+                ]
+            },
+        ),
+        (status_path, {"state": "pending", "statuses": [], "total_count": 0}),
+    ]
+)
+actions_green = audit.c_ci_green(repo, {})
+check(
+    actions_green["status"] == "pass" and "1 workflow runs" in actions_green["evidence"],
+    "ci_green passes on completed green Actions runs and empty pending combined status",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (
+            actions_path,
+            {
+                "workflow_runs": [
+                    {"status": "completed", "conclusion": "failure", "name": "Build"},
+                    {"status": "completed", "conclusion": "success", "name": "Tests"},
+                ]
+            },
+        ),
+        (status_path, None),
+    ]
+)
+actions_red = audit.c_ci_green(repo, {})
+check(
+    actions_red["status"] == "fail" and "Build" in actions_red["evidence"], "ci_green names failing Actions workflows"
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "failure", "statuses": [{"context": "lint", "state": "failure"}]}),
+    ]
+)
+status_red = audit.c_ci_green(repo, {})
+check(
+    status_red["status"] == "fail" and "lint" in status_red["evidence"], "ci_green names failing commit status contexts"
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "pending", "statuses": [{"context": "deploy", "state": "pending"}]}),
+    ]
+)
+pending_status_unreadable_actions = audit.c_ci_green(repo, {})
+check(
+    pending_status_unreadable_actions["status"] in ("fail", "not assessed")
+    and "pending" in pending_status_unreadable_actions["evidence"]
+    and "Actions" not in pending_status_unreadable_actions["evidence"],
+    "ci_green rejects pending statuses and identifies only the readable source",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"state": "pending", "statuses": [], "total_count": 0}),
+    ]
+)
+pending_aggregate = audit.c_ci_green(repo, {})
+check(
+    pending_aggregate["status"] == "not assessed" and "needs Actions: read" in pending_aggregate["evidence"],
+    "ci_green does not treat an empty pending aggregate as evidence when Actions are unreadable",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": []}),
+        (status_path, {"state": "success", "statuses": [{"context": "build", "state": "success"}]}),
+    ]
+)
+status_green = audit.c_ci_green(repo, {})
+check(
+    status_green["status"] == "pass"
+    and "Commit statuses" in status_green["evidence"]
+    and "0 workflow runs" in status_green["evidence"]
+    and "1 commit statuses" in status_green["evidence"],
+    "ci_green passes when commit statuses exist and none failed",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": []}),
+        (status_path, {"state": "success", "statuses": []}),
+    ]
+)
+no_verification = audit.c_ci_green(repo, {})
+check(
+    no_verification["status"] == "fail" and "nothing verifies main" in no_verification["evidence"],
+    "ci_green fails when neither fallback has verification",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": [{"status": "completed", "conclusion": "success", "name": "CI"}]}),
+        (status_path, {"statuses": [{"context": "deploy", "state": "failure"}]}),
+    ]
+)
+combined_red = audit.c_ci_green(repo, {})
+check(
+    combined_red["status"] == "fail" and "deploy" in combined_red["evidence"],
+    "ci_green fails on failing commit statuses even when Actions are green",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, {"workflow_runs": [{"status": "completed", "conclusion": "success", "name": "CI"}]}),
+        (status_path, {"state": "pending", "statuses": [{"context": "deploy", "state": "pending"}]}),
+    ]
+)
+combined_pending = audit.c_ci_green(repo, {})
+check(
+    combined_pending["status"] in ("fail", "not assessed")
+    and "pending" in combined_pending["evidence"]
+    and "Actions" in combined_pending["evidence"]
+    and "Commit statuses" in combined_pending["evidence"],
+    "ci_green rejects pending statuses when Actions runs are green",
+)
+
+audit.gh = fallback_gh(
+    [
+        ("repos/owner/repo/commits/main/check-runs?", None),
+        (head_path, {"sha": "abc123"}),
+        (actions_path, None),
+        (status_path, {"statuses": []}),
+    ]
+)
+actions_unreadable = audit.c_ci_green(repo, {})
+check(
+    actions_unreadable["status"] == "not assessed" and "needs Actions: read" in actions_unreadable["evidence"],
+    "ci_green is not assessed when Actions is unreadable and statuses are empty",
+)
 audit.gh = original_gh
 
 sys.exit(1 if failed else 0)
