@@ -27,7 +27,7 @@ Decision: All IDs in this repository are prefixed `ENG-` (ENG-P, ENG-STD,
           ENG-DEC, ENG-V).
 Reason  : Avoids collision with project registers (contextos DECISION-001…038,
           V-NNN-NN) and makes a cross-project anchor recognisable in any commit.
-Status  : ACCEPTED
+Status  : PROPOSED
 
 ---
 
