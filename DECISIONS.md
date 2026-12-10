@@ -725,7 +725,7 @@ Status  : ACCEPTED
 
 ## ENG-DEC-026 — Correct ENG-P-12's stale summary check
 
-Date    : 2026-12-11
+Date    : 2026-12-10
 Refs    : ENG-P-12; ENG-DEC-015; ENG-STD-006 §2.3(e)
 Decision: Correct ENG-P-12's stale summary check to match the existing
           refinement in ENG-DEC-015 and ENG-STD-006 §2.3(e): work done
