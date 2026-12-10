@@ -90,7 +90,7 @@ named human accountable for the line (ENG-STD-005 §2.3, §2.6).
 ## ENG-P-12 — Pressure does not open gates
 Deadlines, demos, customers, and "just this once" are not bypass conditions.
 **Why:** If pressure can open a gate, the gate offers no protection.
-**Check:** Work done without an open gate is recorded as a violation of at least HIGH severity and backfilled honestly. CRITICAL is reserved for a known vulnerability in released code.
+**Check:** Work done without an open gate is recorded as a violation of at least HIGH severity and backfilled honestly. A known vulnerability in released code remains CRITICAL.
 Refined by ENG-DEC-015: work done without an open gate is recorded as a
 violation of at least HIGH severity (ENG-STD-006 §2.3 e) and backfilled
 honestly. CRITICAL is kept for a known vulnerability in released code.
