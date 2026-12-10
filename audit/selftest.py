@@ -123,57 +123,67 @@ def has_all(text, *patterns):
     return all(re.search(pattern, text, re.I | re.S) for pattern in patterns)
 
 
+def p11_check_preserves_refinement(text):
+    return (
+        bool(text)
+        and has_all(
+            text,
+            r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
+            r"(?:named human approver|human approver.{0,30}named)",
+            r"other merges into `main`",
+            r"required checks.{0,30}pass|passed required checks",
+            r"no open question",
+            r"(?:traceability|trace).{0,80}named human accountable",
+        )
+        and not re.search(
+            r"all merges.{0,80}human approver|human approver.{0,80}all merges",
+            text,
+            re.I | re.S,
+        )
+    )
+
+
 p11 = principle_section(principles, "ENG-P-11")
 p11_check = principle_check(p11)
 check(
-    bool(p11_check)
-    and has_all(
-        p11_check,
-        r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
-        r"(?:named human approver|human approver.{0,30}named)",
-        r"other merges into `main`",
-        r"required checks.{0,30}pass|passed required checks",
-        r"no open question",
-        r"(?:traceability|trace).{0,80}named human accountable",
-    )
-    and not re.search(
-        r"all merges.{0,80}human approver|human approver.{0,80}all merges",
-        p11_check,
-        re.I | re.S,
-    ),
+    p11_check_preserves_refinement(p11_check),
     "ENG-P-11 check preserves the approval boundary and other-merge evidence",
 )
-p12 = principle_section(principles, "ENG-P-12")
-p12_check = principle_check(p12)
-check(
-    bool(p12_check)
-    and has_all(
-        p12_check,
-        r"work done without an open gate",
+
+
+def p12_check_preserves_refinement(text):
+    return bool(text) and has_all(
+        text,
+        r"(?:work done without an open gate|work performed when no gate is open)",
         r"(?:at least|minimum of) HIGH severity",
         r"backfill(?:ed)? honestly",
         r"CRITICAL.{0,80}known vulnerability.{0,80}released code",
-    ),
+    )
+
+
+p12 = principle_section(principles, "ENG-P-12")
+p12_check = principle_check(p12)
+check(
+    p12_check_preserves_refinement(p12_check),
     "ENG-P-12 check preserves the severity floor and CRITICAL qualification",
 )
 check(
-    has_all(
-        "Releases, security-related merges and hardware sign-offs need a named human approver. "
-        "Other main merges require passing checks, no open question and traceability to a human accountable for the line.",
-        r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
-        r"named human approver",
-        r"other main merges",
-        r"checks",
-        r"no open question",
-        r"traceability.{0,80}human accountable",
+    p11_check_preserves_refinement(
+        principle_check(
+            principle_section(
+                "## ENG-P-11 — Accountability\n"
+                "**Check:** Releases, security-related merges and hardware sign-offs need a named human approver. "
+                "Other merges into `main` need passed required checks, no open question and traceability to a named human accountable for the line.",
+                "ENG-P-11",
+            )
+        )
     )
-    and has_all(
-        "When work bypasses an open gate, record a violation at HIGH severity or above and backfill honestly. "
-        "Reserve CRITICAL for a known vulnerability in code that has been released.",
-        r"bypasses an open gate",
-        r"HIGH severity or above",
-        r"backfill honestly",
-        r"CRITICAL.{0,80}known vulnerability.{0,80}released",
+    and p12_check_preserves_refinement(
+        principle_check(
+            "## ENG-P-12 — Pressure\n"
+            "**Check:** Work performed when no gate is open must be recorded as a violation of a minimum of HIGH severity and backfilled honestly. "
+            "CRITICAL applies only to a known vulnerability in released code."
+        )
     ),
     "principle guards accept equivalent rewordings (vector)",
 )
