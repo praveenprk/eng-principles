@@ -106,15 +106,29 @@ def principle_section(text, principle_id):
     return match.group(0) if match else ""
 
 
+def principle_check(section):
+    lines = section.splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith("**Check:**"):
+            check_lines = [line]
+            for continuation in lines[index + 1 :]:
+                if not continuation or continuation.startswith(("**", "Refined by", "## ")):
+                    break
+                check_lines.append(continuation)
+            return "\n".join(check_lines)
+    return ""
+
+
 def has_all(text, *patterns):
     return all(re.search(pattern, text, re.I | re.S) for pattern in patterns)
 
 
 p11 = principle_section(principles, "ENG-P-11")
+p11_check = principle_check(p11)
 check(
-    bool(p11)
+    bool(p11_check)
     and has_all(
-        p11,
+        p11_check,
         r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
         r"(?:named human approver|human approver.{0,30}named)",
         r"other merges into `main`",
@@ -122,14 +136,19 @@ check(
         r"no open question",
         r"(?:traceability|trace).{0,80}named human accountable",
     )
-    and not re.search(r"all merges.{0,80}human approver|human approver.{0,80}all merges", p11, re.I | re.S),
+    and not re.search(
+        r"all merges.{0,80}human approver|human approver.{0,80}all merges",
+        p11_check,
+        re.I | re.S,
+    ),
     "ENG-P-11 check preserves the approval boundary and other-merge evidence",
 )
 p12 = principle_section(principles, "ENG-P-12")
+p12_check = principle_check(p12)
 check(
-    bool(p12)
+    bool(p12_check)
     and has_all(
-        p12,
+        p12_check,
         r"work done without an open gate",
         r"(?:at least|minimum of) HIGH severity",
         r"backfill(?:ed)? honestly",
