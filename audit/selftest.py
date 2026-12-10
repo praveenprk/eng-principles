@@ -93,6 +93,16 @@ check(
     "a row that cites no evidence is caught (vector)",
 )
 
+# Resolved violations carry their resolution date, commit, and pull request
+# on the status line (ENG-STD-006 §2.2).
+violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
+resolved_status = re.compile(r"^Status\s*:\s*RESOLVED — \d{4}-\d{2}-\d{2}, [0-9a-fA-F]+ \(PR #\d+\)$")
+resolved_rows = [line for line in violations.splitlines() if re.match(r"^Status\s*:\s*RESOLVED\b", line)]
+check(
+    all(resolved_status.fullmatch(line) for line in resolved_rows),
+    f"every resolved VIOLATIONS.md status has a date, commit, and PR ({len(resolved_rows)} rows)",
+)
+
 secret = "SECRET-EVIDENCE-TEXT"
 
 
