@@ -15,7 +15,7 @@ Decision: One repository (`~/engineering`) holds the principles and standards
 Reason  : contextos built a strong discipline, but it lives inside one repo.
           phasectl, the second project, does not follow it. Without a shared
           source, every new project starts from zero.
-Status  : PROPOSED
+Status  : ACCEPTED
 
 ---
 
@@ -27,7 +27,7 @@ Decision: All IDs in this repository are prefixed `ENG-` (ENG-P, ENG-STD,
           ENG-DEC, ENG-V).
 Reason  : Avoids collision with project registers (contextos DECISION-001…038,
           V-NNN-NN) and makes a cross-project anchor recognisable in any commit.
-Status  : PROPOSED
+Status  : ACCEPTED
 
 ---
 
