@@ -138,12 +138,9 @@ def maturity_fixture(level="L1", read="2026-12-10", evidence="evidence", blocker
     )
 
 
-bad_maturity = maturity_rows(
-    "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
-    "|-------------|------|-------|------|-------------------|-----------------------|\n"
-    "| fixture | software | L1 | invalid-date | evidence | |\n"
-)
-check(not valid_maturity_rows(bad_maturity), "a Maturity row with an empty blocker and invalid date is caught (vector)")
+check(not valid_maturity_rows(maturity_fixture(evidence="")), "an empty maturity evidence cell is caught (vector)")
+check(not valid_maturity_rows(maturity_fixture(read="2026-02-30")), "an invalid ISO calendar date is caught (vector)")
+check(not valid_maturity_rows(maturity_fixture(blocker="")), "an empty maturity blocker is caught (vector)")
 
 secret = "SECRET-EVIDENCE-TEXT"
 
