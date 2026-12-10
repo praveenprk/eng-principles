@@ -116,10 +116,14 @@ def resolved_statuses(text):
 
 
 def valid_resolved_status(status):
-    return (
-        re.search(r"\b\d{4}-\d{2}-\d{2}\b", status) is not None
-        and re.search(r"\b[0-9a-fA-F]{7,}\b", status) is not None
-    )
+    match = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", status)
+    if match is None:
+        return False
+    try:
+        date.fromisoformat(match.group(1))
+    except ValueError:
+        return False
+    return re.search(r"\b[0-9a-fA-F]{7,}\b", status) is not None
 
 
 violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
@@ -133,6 +137,10 @@ missing_commit = "RESOLVED — 2026-12-11"
 check(
     not valid_resolved_status(missing_commit),
     "a resolved violation status without a commit is caught (vector)",
+)
+check(
+    not valid_resolved_status("RESOLVED — 2026-02-30, 030ed11"),
+    "a resolved violation status with an impossible date is caught (vector)",
 )
 
 
