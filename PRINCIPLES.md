@@ -79,7 +79,9 @@ Core guarantees do not depend on a particular vendor, model, tool, or part.
 At every threshold where consequences outlast the moment, a named human signs off.
 AI and automation contribute. They do not hold authority.
 **Why:** Accountability has to rest with someone who can be held to it.
-**Check:** Merges, releases, and hardware sign-offs carry a human approver.
+**Check:** Releases, security-related merges, and hardware sign-offs carry a
+named human approver. Other merges into `main` carry passed required checks,
+no open question, and traceability to a named human accountable for the line.
 Refined by ENG-DEC-015: releases, security-related merges, and hardware
 sign-offs carry a named human approver. Other merges into `main` carry
 their evidence (required checks passed, no open question) and trace to a
