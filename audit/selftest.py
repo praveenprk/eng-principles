@@ -81,7 +81,7 @@ rows = conformance_rows(conformance)
 check(len(rows) >= 35, f"CONFORMANCE.md read: {len(rows)} ENG-STD rows, five projects x seven standards")
 standards = tuple(f"ENG-STD-{number:03}" for number in range(1, 8))
 check(
-    all(sum(row[0].startswith(standard + " ") for row in rows) == 5 for standard in standards),
+    all(sum(row[0].split(" ", 1)[0] == standard for row in rows) == 5 for standard in standards),
     "every ENG-STD-001 through ENG-STD-007 has exactly five CONFORMANCE.md rows",
 )
 check(
@@ -104,8 +104,13 @@ bad_coverage = conformance_rows(
     )
 )
 check(
-    not all(sum(row[0].startswith(standard + " ") for row in bad_coverage) == 5 for standard in standards),
+    not all(sum(row[0].split(" ", 1)[0] == standard for row in bad_coverage) == 5 for standard in standards),
     "duplicate standard row and omitted standard are caught (vector)",
+)
+bad_coverage[0] = ("<row>", "malformed", "—")
+check(
+    not all(sum(row[0].split(" ", 1)[0] == standard for row in bad_coverage) == 5 for standard in standards),
+    "a malformed row cannot conceal a missing standard (vector)",
 )
 
 
