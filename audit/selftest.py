@@ -93,6 +93,32 @@ check(
     "a row that cites no evidence is caught (vector)",
 )
 
+# Principle checks must remain aligned with their refinements (ENG-DEC-015).
+principles = open(os.path.join(HERE, "..", "PRINCIPLES.md"), encoding="utf-8").read()
+
+
+def principle_section(text, principle_id):
+    match = re.search(
+        rf"^## {re.escape(principle_id)} — .*?(?=^## ENG-P-|\Z)",
+        text,
+        re.M | re.S,
+    )
+    return match.group(0) if match else ""
+
+
+p11 = principle_section(principles, "ENG-P-11")
+check(
+    bool(p11)
+    and not re.search(r"(?i)all merges.*human approver|human approver.*all merges", p11)
+    and "Other merges into `main` carry passed required checks" in p11,
+    "ENG-P-11 check preserves the human-approver refinement",
+)
+p12 = principle_section(principles, "ENG-P-12")
+check(
+    bool(p12) and "at least HIGH severity" in p12 and "CRITICAL is reserved for a known vulnerability" in p12,
+    "ENG-P-12 check preserves the HIGH floor and known-vulnerability qualification",
+)
+
 secret = "SECRET-EVIDENCE-TEXT"
 
 
