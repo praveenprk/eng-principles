@@ -140,3 +140,4 @@ not a pass/fail gate (ENG-DEC-016).
 | 2026-11-22 | ENG-P-11 check refined: human approver on releases, security merges and hardware sign-offs; evidence on other merges | ENG-DEC-015 |
 | 2026-11-22 | ENG-P-12 check refined: a bypassed gate is at least HIGH; CRITICAL kept for known vulnerabilities | ENG-DEC-015 |
 | 2026-11-22 | ENG-P-13 renamed the software ground; add ENG-P-14 Look before you build, ENG-P-15 Authority is bounded by evidence, ENG-P-16 Lifecycle and access are design inputs | ENG-DEC-016 |
+| 2026-12-10 | ENG-P-12 check corrected: a known vulnerability in released code remains CRITICAL, without limiting CRITICAL to that condition | ENG-DEC-026 |
