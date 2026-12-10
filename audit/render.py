@@ -147,7 +147,8 @@ def page(report):
         fails = sum(c["status"] == "fail" for c in p["checks"])
         details.append(
             f'<details><summary>{e(p["name"])} — {fails} gap{"s" if fails != 1 else ""}'
-            f' · required {p["must"][0]}/{p["must"][1]} · recommended {p["should"][0]}/{p["should"][1]}</summary>'
+            f' · required {p["must"][0]}/{p["must"][1]} '
+            f'· recommended {p["should"][0]}/{p["should"][1]}</summary>'
             f'<div style="overflow-x:auto"><table><thead><tr><th>Check</th><th>Level</th><th>Status</th><th>Severity</th><th>Evidence</th><th>Standard</th></tr></thead>'
             f'<tbody>{project_rows(p)}</tbody></table></div></details>'
         )

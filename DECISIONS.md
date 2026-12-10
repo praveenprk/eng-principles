@@ -15,7 +15,7 @@ Decision: One repository (`~/engineering`) holds the principles and standards
 Reason  : contextos built a strong discipline, but it lives inside one repo.
           phasectl, the second project, does not follow it. Without a shared
           source, every new project starts from zero.
-Status  : ACCEPTED
+Status  : PROPOSED (pending governor answer)
 
 ---
 
@@ -719,13 +719,13 @@ Decision: Correct ENG-P-11's summary check to match the existing refinement
           accountable for the line. The rule is unchanged.
 Reason  : The summary check was stale and omitted the distinction already
           recorded by the refinement.
-Status  : ACCEPTED
+Status  : PROPOSED (pending governor answer)
 
 ---
 
 ## ENG-DEC-026 — Correct ENG-P-12's stale summary check
 
-Date    : 2026-12-11
+Date    : 2026-12-10
 Refs    : ENG-P-12; ENG-DEC-015; ENG-STD-006 §2.3(e)
 Decision: Correct ENG-P-12's stale summary check to match the existing
           refinement in ENG-DEC-015 and ENG-STD-006 §2.3(e): work done
@@ -734,4 +734,4 @@ Decision: Correct ENG-P-12's stale summary check to match the existing
           vulnerability in released code. The rule is unchanged.
 Reason  : The summary check was stale and contradicted the refinement already
           recorded in ENG-DEC-015 and ENG-STD-006 §2.3(e).
-Status  : ACCEPTED
+Status  : PROPOSED (pending governor answer)
