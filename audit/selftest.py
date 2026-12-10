@@ -109,6 +109,33 @@ check(
 )
 
 
+# ENG-STD-006 §2.2: resolved violations retain their date and commit.
+def resolved_statuses(text):
+    entries = re.split(r"^### ENG-V-\d{3}\s*$", text, flags=re.M)[1:]
+    return re.findall(r"^Status\s*:\s*(RESOLVED[^\n]*)$", "\n".join(entries), re.M)
+
+
+def valid_resolved_status(status):
+    return (
+        re.search(r"\b\d{4}-\d{2}-\d{2}\b", status) is not None
+        and re.search(r"\b[0-9a-fA-F]{7,}\b", status) is not None
+    )
+
+
+violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
+resolved = resolved_statuses(violations)
+check(bool(resolved), "VIOLATIONS.md has resolved entries to validate")
+check(
+    all(valid_resolved_status(status) for status in resolved),
+    "every resolved violation status records a date and commit (ENG-STD-006 §2.2)",
+)
+missing_commit = "RESOLVED — 2026-12-11"
+check(
+    not valid_resolved_status(missing_commit),
+    "a resolved violation status without a commit is caught (vector)",
+)
+
+
 def maturity_rows(text):
     """Cells of each data row in the Maturity table."""
     section = text.split("## Maturity (ENG-STD-009)", 1)[-1].split("\n## ", 1)[0]
