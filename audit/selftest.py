@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,14 +108,36 @@ def maturity_rows(text):
 
 
 def valid_maturity_rows(rows):
-    return all(len(row) == 6 and all(row) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[3]) is not None for row in rows)
+    def valid_date(value):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is None:
+            return False
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            return False
+        return True
+
+    return all(
+        len(row) == 6 and all(row) and row[2] in {f"L{level}" for level in range(7)} and valid_date(row[3])
+        for row in rows
+    )
 
 
 maturity = maturity_rows(conformance)
 check(
     bool(maturity) and valid_maturity_rows(maturity),
-    "every Maturity row has six non-empty fields and a YYYY-MM-DD read date",
+    "every Maturity row has six non-empty fields, an L0-L6 level, and a valid ISO date",
 )
+
+
+def maturity_fixture(level="L1", read="2026-12-10", evidence="evidence", blocker="blocked"):
+    return maturity_rows(
+        "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
+        "|-------------|------|-------|------|-------------------|-----------------------|\n"
+        f"| fixture | software | {level} | {read} | {evidence} | {blocker} |\n"
+    )
+
+
 bad_maturity = maturity_rows(
     "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
     "|-------------|------|-------|------|-------------------|-----------------------|\n"
