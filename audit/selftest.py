@@ -93,6 +93,35 @@ check(
     "a row that cites no evidence is caught (vector)",
 )
 
+
+def maturity_rows(text):
+    """Cells of each data row in the Maturity table."""
+    section = text.split("## Maturity (ENG-STD-009)", 1)[-1].split("\n## ", 1)[0]
+    rows = []
+    for line in section.splitlines():
+        if line.startswith("|"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+            if cells and cells[0] != "Deliverable" and not set("".join(cells)) <= {"-", ":"}:
+                rows.append(cells)
+    return rows
+
+
+def valid_maturity_rows(rows):
+    return all(len(row) == 6 and all(row) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[3]) is not None for row in rows)
+
+
+maturity = maturity_rows(conformance)
+check(
+    bool(maturity) and valid_maturity_rows(maturity),
+    "every Maturity row has six non-empty fields and a YYYY-MM-DD read date",
+)
+bad_maturity = maturity_rows(
+    "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
+    "|-------------|------|-------|------|-------------------|-----------------------|\n"
+    "| fixture | software | L1 | invalid-date | evidence | |\n"
+)
+check(not valid_maturity_rows(bad_maturity), "a Maturity row with an empty blocker and invalid date is caught (vector)")
+
 secret = "SECRET-EVIDENCE-TEXT"
 
 
