@@ -127,6 +127,23 @@ def c_agents(r, x):
 
 
 def c_registers(r, x):
+    if r.full == "praveenprk/agent-dispatch-protocol":
+        if r.has(r"DEFECTS\.md") and r.has(r"proposals/.+"):
+            return result(
+                "pass", "DEFECTS.md and proposals/ (ADP-0 §4, §5) are ADP's registers; governor ruling 2026-12-09"
+            )
+        return result(
+            "fail",
+            "missing: "
+            + ", ".join(
+                name
+                for name, present in (
+                    ("DEFECTS.md", r.has(r"DEFECTS\.md")),
+                    ("proposals/", r.has(r"proposals/.+")),
+                )
+                if not present
+            ),
+        )
     found = [
         n
         for n, pat in (
