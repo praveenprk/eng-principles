@@ -720,3 +720,18 @@ Decision: Correct ENG-P-11's summary check to match the existing refinement
 Reason  : The summary check was stale and omitted the distinction already
           recorded by the refinement.
 Status  : ACCEPTED
+
+---
+
+## ENG-DEC-026 — Correct ENG-P-12's stale summary check
+
+Date    : 2026-12-11
+Refs    : ENG-P-12; ENG-DEC-015; ENG-STD-006 §2.3(e)
+Decision: Correct ENG-P-12's stale summary check to match the existing
+          refinement in ENG-DEC-015 and ENG-STD-006 §2.3(e): work done
+          without an open gate is recorded as a violation of at least HIGH
+          severity and backfilled honestly; CRITICAL is reserved for a known
+          vulnerability in released code. The rule is unchanged.
+Reason  : The summary check was stale and contradicted the refinement already
+          recorded in ENG-DEC-015 and ENG-STD-006 §2.3(e).
+Status  : ACCEPTED
