@@ -15,7 +15,7 @@ Decision: One repository (`~/engineering`) holds the principles and standards
 Reason  : contextos built a strong discipline, but it lives inside one repo.
           phasectl, the second project, does not follow it. Without a shared
           source, every new project starts from zero.
-Status  : ACCEPTED
+Status  : PROPOSED
 
 ---
 
