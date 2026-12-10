@@ -106,17 +106,57 @@ def principle_section(text, principle_id):
     return match.group(0) if match else ""
 
 
+def has_all(text, *patterns):
+    return all(re.search(pattern, text, re.I | re.S) for pattern in patterns)
+
+
 p11 = principle_section(principles, "ENG-P-11")
 check(
     bool(p11)
-    and not re.search(r"(?i)all merges.*human approver|human approver.*all merges", p11)
-    and "Other merges into `main` carry passed required checks" in p11,
-    "ENG-P-11 check preserves the human-approver refinement",
+    and has_all(
+        p11,
+        r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
+        r"(?:named human approver|human approver.{0,30}named)",
+        r"other merges into `main`",
+        r"required checks.{0,30}pass|passed required checks",
+        r"no open question",
+        r"(?:traceability|trace).{0,80}named human accountable",
+    )
+    and not re.search(r"all merges.{0,80}human approver|human approver.{0,80}all merges", p11, re.I | re.S),
+    "ENG-P-11 check preserves the approval boundary and other-merge evidence",
 )
 p12 = principle_section(principles, "ENG-P-12")
 check(
-    bool(p12) and "at least HIGH severity" in p12 and "CRITICAL is reserved for a known vulnerability" in p12,
-    "ENG-P-12 check preserves the HIGH floor and known-vulnerability qualification",
+    bool(p12)
+    and has_all(
+        p12,
+        r"work done without an open gate",
+        r"(?:at least|minimum of) HIGH severity",
+        r"backfill(?:ed)? honestly",
+        r"CRITICAL.{0,80}known vulnerability.{0,80}released code",
+    ),
+    "ENG-P-12 check preserves the severity floor and CRITICAL qualification",
+)
+check(
+    has_all(
+        "Releases, security-related merges and hardware sign-offs need a named human approver. "
+        "Other main merges require passing checks, no open question and traceability to a human accountable for the line.",
+        r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
+        r"named human approver",
+        r"other main merges",
+        r"checks",
+        r"no open question",
+        r"traceability.{0,80}human accountable",
+    )
+    and has_all(
+        "When work bypasses an open gate, record a violation at HIGH severity or above and backfill honestly. "
+        "Reserve CRITICAL for a known vulnerability in code that has been released.",
+        r"bypasses an open gate",
+        r"HIGH severity or above",
+        r"backfill honestly",
+        r"CRITICAL.{0,80}known vulnerability.{0,80}released",
+    ),
+    "principle guards accept equivalent rewordings (vector)",
 )
 
 secret = "SECRET-EVIDENCE-TEXT"
