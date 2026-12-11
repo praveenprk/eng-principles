@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,6 +93,54 @@ check(
     not all(e and e != "—" for _, s, e in bad if s != "not assessed"),
     "a row that cites no evidence is caught (vector)",
 )
+
+
+def maturity_rows(text):
+    """Cells of each data row in the Maturity table."""
+    section = text.split("## Maturity (ENG-STD-009)", 1)[-1].split("\n## ", 1)[0]
+    rows = []
+    for line in section.splitlines():
+        if line.startswith("|"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+            if cells and cells[0] != "Deliverable" and not set("".join(cells)) <= {"-", ":"}:
+                rows.append(cells)
+    return rows
+
+
+def valid_maturity_rows(rows):
+    def valid_date(value):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is None:
+            return False
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            return False
+        return True
+
+    return all(
+        len(row) == 6 and all(row) and row[2] in {f"L{level}" for level in range(7)} and valid_date(row[3])
+        for row in rows
+    )
+
+
+maturity = maturity_rows(conformance)
+check(
+    bool(maturity) and valid_maturity_rows(maturity),
+    "every Maturity row has six non-empty fields, an L0-L6 level, and a valid ISO date",
+)
+
+
+def maturity_fixture(level="L1", read="2026-12-10", evidence="evidence", blocker="blocked"):
+    return maturity_rows(
+        "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
+        "|-------------|------|-------|------|-------------------|-----------------------|\n"
+        f"| fixture | software | {level} | {read} | {evidence} | {blocker} |\n"
+    )
+
+
+check(not valid_maturity_rows(maturity_fixture(evidence="")), "an empty maturity evidence cell is caught (vector)")
+check(not valid_maturity_rows(maturity_fixture(read="2026-02-30")), "an invalid ISO calendar date is caught (vector)")
+check(not valid_maturity_rows(maturity_fixture(blocker="")), "an empty maturity blocker is caught (vector)")
 
 secret = "SECRET-EVIDENCE-TEXT"
 
