@@ -165,7 +165,14 @@ p12 = principle_section(principles, "ENG-P-12")
 p12_check = principle_check(p12)
 check(
     p12_check_preserves_refinement(p12_check),
-    "ENG-P-12 check preserves the severity floor and CRITICAL qualification",
+    "ENG-P-12 check contains selected severity-floor and CRITICAL qualification phrases",
+)
+check(
+    not p12_check_preserves_refinement(
+        "**Check:** Work done without an open gate is recorded as a violation of at least HIGH severity and backfilled honestly. "
+        "CRITICAL applies to a known vulnerability in released code, without limiting CRITICAL to that condition."
+    ),
+    "ENG-P-12 phrase guard rejects wording that does not reserve CRITICAL",
 )
 check(
     p11_check_preserves_refinement(
