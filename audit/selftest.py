@@ -161,6 +161,128 @@ check(not valid_maturity_rows(maturity_fixture(evidence="")), "an empty maturity
 check(not valid_maturity_rows(maturity_fixture(read="2026-02-30")), "an invalid ISO calendar date is caught (vector)")
 check(not valid_maturity_rows(maturity_fixture(blocker="")), "an empty maturity blocker is caught (vector)")
 
+# Principle phrase checks catch removal or reversal of selected refinement
+# clauses (ENG-DEC-015). They do not establish the complete meaning of either
+# check; review remains necessary.
+principles = open(os.path.join(HERE, "..", "PRINCIPLES.md"), encoding="utf-8").read()
+
+
+def principle_section(text, principle_id):
+    match = re.search(
+        rf"^## {re.escape(principle_id)} — .*?(?=^## ENG-P-|\Z)",
+        text,
+        re.M | re.S,
+    )
+    return match.group(0) if match else ""
+
+
+def principle_check(section):
+    lines = section.splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith("**Check:**"):
+            check_lines = [line]
+            for continuation in lines[index + 1 :]:
+                if not continuation or continuation.startswith(("**", "Refined by", "## ")):
+                    break
+                check_lines.append(continuation)
+            return "\n".join(check_lines)
+    return ""
+
+
+def has_all(text, *patterns):
+    return all(re.search(pattern, text, re.I | re.S) for pattern in patterns)
+
+
+def p11_check_preserves_refinement(text):
+    return (
+        bool(text)
+        and has_all(
+            text,
+            r"releases?.{0,150}security-related merges?.{0,150}hardware sign-offs?",
+            r"(?:named human approver|human approver.{0,30}named)",
+            r"other merges into `main`",
+            r"required checks.{0,30}pass|passed required checks",
+            r"no open question",
+            r"(?:traceability|trace).{0,80}named human accountable",
+        )
+        and not re.search(
+            r"all merges.{0,80}human approver|human approver.{0,80}all merges",
+            text,
+            re.I | re.S,
+        )
+    )
+
+
+p11 = principle_section(principles, "ENG-P-11")
+p11_check = principle_check(p11)
+check(
+    p11_check_preserves_refinement(p11_check),
+    "ENG-P-11 check contains selected approval-boundary and other-merge phrases",
+)
+
+
+def p12_check_preserves_refinement(text):
+    return bool(text) and has_all(
+        text,
+        r"(?:work done without an open gate|work performed when no gate is open)",
+        r"(?:at least|minimum of) HIGH severity",
+        r"backfill(?:ed)? honestly",
+        r"CRITICAL.{0,40}(?:reserved|restricted|only).{0,80}known vulnerability.{0,80}released code",
+    )
+
+
+p12 = principle_section(principles, "ENG-P-12")
+p12_check = principle_check(p12)
+check(
+    p12_check_preserves_refinement(p12_check),
+    "ENG-P-12 check contains selected severity-floor and CRITICAL qualification phrases",
+)
+check(
+    not p12_check_preserves_refinement(
+        "**Check:** Work done without an open gate is recorded as a violation of at least HIGH severity and backfilled honestly. "
+        "CRITICAL applies to a known vulnerability in released code, without limiting CRITICAL to that condition."
+    ),
+    "ENG-P-12 phrase guard rejects wording that does not reserve CRITICAL",
+)
+check(
+    p11_check_preserves_refinement(
+        principle_check(
+            principle_section(
+                "## ENG-P-11 — Accountability\n"
+                "**Check:** Releases, security-related merges and hardware sign-offs need a named human approver. "
+                "Other merges into `main` need passed required checks, no open question and traceability to a named human accountable for the line.",
+                "ENG-P-11",
+            )
+        )
+    )
+    and p12_check_preserves_refinement(
+        principle_check(
+            "## ENG-P-12 — Pressure\n"
+            "**Check:** Work performed when no gate is open must be recorded as a violation of a minimum of HIGH severity and backfilled honestly. "
+            "CRITICAL is restricted to a known vulnerability affecting released code."
+        )
+    ),
+    "principle phrase guards accept selected equivalent rewordings (vector)",
+)
+for omitted in (
+    "Releases, security-related merges, and hardware sign-offs carry a named human approver.",
+    "Other merges into `main` carry passed required checks and no open question.",
+    "Other merges into `main` carry traceability to a named human accountable for the line.",
+):
+    check(
+        not p11_check_preserves_refinement(omitted),
+        "ENG-P-11 phrase guard rejects omission of an approval or evidence clause (vector)",
+    )
+for omitted in (
+    "Work done without an open gate is recorded as a violation of at least HIGH severity.",
+    "Work done without an open gate is backfilled honestly.",
+    "CRITICAL is reserved for a known vulnerability in released code.",
+):
+    check(
+        not p12_check_preserves_refinement(omitted),
+        "ENG-P-12 phrase guard rejects omission of a severity or backfill clause (vector)",
+    )
+
 secret = "SECRET-EVIDENCE-TEXT"
 
 
