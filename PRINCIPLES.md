@@ -79,7 +79,9 @@ Core guarantees do not depend on a particular vendor, model, tool, or part.
 At every threshold where consequences outlast the moment, a named human signs off.
 AI and automation contribute. They do not hold authority.
 **Why:** Accountability has to rest with someone who can be held to it.
-**Check:** Merges, releases, and hardware sign-offs carry a human approver.
+**Check:** Releases, security-related merges, and hardware sign-offs carry a
+named human approver. Other merges into `main` carry passed required checks,
+no open question, and traceability to a named human accountable for the line.
 Refined by ENG-DEC-015: releases, security-related merges, and hardware
 sign-offs carry a named human approver. Other merges into `main` carry
 their evidence (required checks passed, no open question) and trace to a
@@ -88,7 +90,7 @@ named human accountable for the line (ENG-STD-005 §2.3, §2.6).
 ## ENG-P-12 — Pressure does not open gates
 Deadlines, demos, customers, and "just this once" are not bypass conditions.
 **Why:** If pressure can open a gate, the gate offers no protection.
-**Check:** Work done without an open gate is recorded as a CRITICAL violation and backfilled honestly.
+**Check:** Work done without an open gate is recorded as a violation of at least HIGH severity and backfilled honestly. A known vulnerability in released code remains CRITICAL.
 Refined by ENG-DEC-015: work done without an open gate is recorded as a
 violation of at least HIGH severity (ENG-STD-006 §2.3 e) and backfilled
 honestly. CRITICAL is kept for a known vulnerability in released code.
@@ -138,3 +140,5 @@ not a pass/fail gate (ENG-DEC-016).
 | 2026-11-22 | ENG-P-11 check refined: human approver on releases, security merges and hardware sign-offs; evidence on other merges | ENG-DEC-015 |
 | 2026-11-22 | ENG-P-12 check refined: a bypassed gate is at least HIGH; CRITICAL kept for known vulnerabilities | ENG-DEC-015 |
 | 2026-11-22 | ENG-P-13 renamed the software ground; add ENG-P-14 Look before you build, ENG-P-15 Authority is bounded by evidence, ENG-P-16 Lifecycle and access are design inputs | ENG-DEC-016 |
+| 2026-12-10 | ENG-P-11 check corrected: named approver on releases, security-related merges and hardware sign-offs; evidence and accountable human on other merges into `main` | ENG-DEC-025 |
+| 2026-12-10 | ENG-P-12 check corrected: CRITICAL is reserved for a known vulnerability in released code | ENG-DEC-026 |
