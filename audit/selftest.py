@@ -142,6 +142,34 @@ def valid_resolved_status(status):
 
 
 violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
+violation_entries = re.split(r"^### ENG-V-[^\n]+\s*$", violations, flags=re.M)[1:]
+
+
+def valid_violation_entry(entry):
+    fields = ("Rule says", "Repo did", "Severity", "Impact", "Fix", "When", "Status", "Anchor")
+    values = {
+        field: re.search(
+            rf"^\s*{re.escape(field)}\s*:\s*(.*(?:\n(?!\s*(?:{'|'.join(map(re.escape, fields))})\s*:).*)*)",
+            entry,
+            re.M,
+        )
+        for field in fields
+    }
+    return all(match is not None and match.group(1).strip() for match in values.values())
+
+
+check(bool(violation_entries), "VIOLATIONS.md has entries to validate")
+check(
+    all(valid_violation_entry(entry) for entry in violation_entries),
+    f"every violation entry has non-empty required register fields ({len(violation_entries)} entries)",
+)
+missing_field_entry = (
+    "Rule says: rule\nRepo did: action\nSeverity: MEDIUM\nImpact: impact\nFix: fix\nWhen: now\nStatus: OPEN\n"
+)
+check(
+    not valid_violation_entry(missing_field_entry),
+    "a violation entry missing a required field is caught (vector)",
+)
 resolved = resolved_statuses(violations)
 check(bool(resolved), "VIOLATIONS.md has resolved entries to validate")
 check(
