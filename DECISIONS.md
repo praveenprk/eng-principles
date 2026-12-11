@@ -704,3 +704,19 @@ Reason  : The governor ruled first-hand in chat to the chief-of-staff
 Risk    : The check establishes the presence of the two records; their
            continued contents and use remain governed by ADP's process.
 Status  : ACCEPTED (governor, 2026-12-09)
+
+---
+
+## ENG-DEC-025 — Correct ENG-P-11's stale summary check
+
+Date    : 2026-12-10
+Refs    : ENG-P-11; ENG-DEC-015; ENG-STD-005 §§2.3, 2.6
+Decision: Correct ENG-P-11's summary check to match the existing refinement
+          in ENG-DEC-015 and ENG-STD-005 §§2.3, 2.6: releases,
+          security-related merges, and hardware sign-offs carry a named
+          human approver; other merges into `main` carry passed required
+          checks, no open question, and traceability to a named human
+          accountable for the line. The rule is unchanged.
+Reason  : The summary check was stale and omitted the distinction already
+          recorded by the refinement.
+Status  : ACCEPTED
