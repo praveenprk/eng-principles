@@ -719,7 +719,7 @@ Decision: Correct ENG-P-11's summary check to match the existing refinement
           accountable for the line. The rule is unchanged.
 Reason  : The summary check was stale and omitted the distinction already
           recorded by the refinement.
-Status  : ACCEPTED
+Status  : PROPOSED — pending Q-021
 
 ---
 
@@ -734,4 +734,4 @@ Decision: Correct ENG-P-12's stale summary check to match the existing
           vulnerability in released code. The rule is unchanged.
 Reason  : The summary check was stale and contradicted the refinement already
           recorded in ENG-DEC-015 and ENG-STD-006 §2.3(e).
-Status  : ACCEPTED
+Status  : PROPOSED — pending Q-021

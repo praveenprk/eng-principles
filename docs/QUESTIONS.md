@@ -773,3 +773,17 @@ Raised by: cleanup pass requested by the governor, relayed by engineering-fa
 Status   : ANSWERED (governor, 2026-11-28, given in the engineering-5b
            session): "Q-020 A"
            → ENG-DEC-023
+
+### Q-021
+Scenario : ENG-DEC-025 and ENG-DEC-026 are recorded as accepted, but no
+           governor ruling is cited. The contribution process says only the
+           governor's answer marks a decision accepted, and a question with
+           proposed options is required when governor judgment is needed.
+Options  : A — Leave both decisions proposed until the governor answers this
+               question; then record the ruling and update their statuses.
+           B — Withdraw both decisions and leave the stale principle checks
+               unchanged.
+Recommend: A. The corrections address stale checks, but acceptance and
+           accountability require the governor's recorded answer.
+Raised by: this pull request (eng-principles #76 fix round 6)
+Status   : OPEN
