@@ -82,7 +82,7 @@ redacted so no evidence or commit from a private repository is published;
 `audit/selftest.py` tests the audit and runs in CI.
 
 ## Changing this repository
-Every change to PRINCIPLES.md or standards/ needs an ENG-DEC entry (AGENTS.md). Commits follow ENG-STD-005 with ENG-* anchors.
+Every change to PRINCIPLES.md or standards/ needs an ENG-DEC entry (AGENTS.md). Commits follow ENG-STD-005 with a valid register anchor; this repository also accepts Q-NNN anchors (hooks/anchors).
 
 ## Licence
 
