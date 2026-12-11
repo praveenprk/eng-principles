@@ -142,7 +142,13 @@ def valid_resolved_status(status):
 
 
 violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
-violation_entries = re.split(r"^### ENG-V-[^\n]+\s*$", violations, flags=re.M)[1:]
+violation_headings = re.findall(r"^### (ENG-V-\d{3})\s*$", violations, flags=re.M)
+violation_entries = re.split(r"^### ENG-V-\d{3}\s*$", violations, flags=re.M)[1:]
+
+
+def unique_violation_ids(text):
+    identifiers = re.findall(r"^### (ENG-V-\d{3})\s*$", text, flags=re.M)
+    return len(identifiers) == len(set(identifiers))
 
 
 def valid_violation_entry(entry):
@@ -170,8 +176,17 @@ def valid_violation_entry(entry):
 
 check(bool(violation_entries), "VIOLATIONS.md has entries to validate")
 check(
+    len(violation_headings) == len(violation_entries) and unique_violation_ids(violations),
+    "every violation heading has a unique ENG-V-NNN identifier (ENG-STD-001 §2.1)",
+)
+check(
     all(valid_violation_entry(entry) for entry in violation_entries),
     f"every violation entry has non-empty required register fields ({len(violation_entries)} entries)",
+)
+duplicate_violation_ids = "### ENG-V-001\nEntry one\n### ENG-V-001\nEntry two\n"
+check(
+    not unique_violation_ids(duplicate_violation_ids),
+    "duplicate violation identifiers are rejected (vector)",
 )
 missing_field_entry = (
     "Rule says: rule\nRepo did: action\nSeverity: MEDIUM\nImpact: impact\nFix: fix\nWhen: now\nStatus: OPEN\n"
