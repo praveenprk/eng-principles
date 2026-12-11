@@ -196,6 +196,24 @@ check(
     ),
     "principle phrase guards accept selected equivalent rewordings (vector)",
 )
+for omitted in (
+    "Releases, security-related merges, and hardware sign-offs carry a named human approver.",
+    "Other merges into `main` carry passed required checks and no open question.",
+    "Other merges into `main` carry traceability to a named human accountable for the line.",
+):
+    check(
+        not p11_check_preserves_refinement(omitted),
+        "ENG-P-11 phrase guard rejects omission of an approval or evidence clause (vector)",
+    )
+for omitted in (
+    "Work done without an open gate is recorded as a violation of at least HIGH severity.",
+    "Work done without an open gate is backfilled honestly.",
+    "CRITICAL is reserved for a known vulnerability in released code.",
+):
+    check(
+        not p12_check_preserves_refinement(omitted),
+        "ENG-P-12 phrase guard rejects omission of a severity or backfill clause (vector)",
+    )
 
 secret = "SECRET-EVIDENCE-TEXT"
 
