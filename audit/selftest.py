@@ -155,7 +155,17 @@ def valid_violation_entry(entry):
         )
         for field in fields
     }
-    return all(match is not None and match.group(1).strip() for match in values.values())
+    if not all(match is not None and match.group(1).strip() for match in values.values()):
+        return False
+    severity = " ".join(values["Severity"].group(1).split())
+    return (
+        re.fullmatch(
+            r"(?:CRITICAL|HIGH|MEDIUM|LOW)\s+—\s*ENG-STD-006 §2\.3 [a-z]:\s*\S.*",
+            severity,
+            re.I,
+        )
+        is not None
+    )
 
 
 check(bool(violation_entries), "VIOLATIONS.md has entries to validate")
@@ -169,6 +179,22 @@ missing_field_entry = (
 check(
     not valid_violation_entry(missing_field_entry),
     "a violation entry missing a required field is caught (vector)",
+)
+check(
+    not valid_violation_entry(
+        "Rule says: rule\nRepo did: action\n"
+        "Severity: MEDIUM — no grading-rule citation\nImpact: impact\nFix: fix\n"
+        "When: now\nStatus: OPEN\nAnchor: anchor\n"
+    ),
+    "a violation severity missing its grading-rule citation is caught (vector)",
+)
+check(
+    not valid_violation_entry(
+        "Rule says: rule\nRepo did: action\n"
+        "Severity: EXTREME — ENG-STD-006 §2.3 c: source\nImpact: impact\n"
+        "Fix: fix\nWhen: now\nStatus: OPEN\nAnchor: anchor\n"
+    ),
+    "an unknown violation severity is caught (vector)",
 )
 resolved = resolved_statuses(violations)
 check(bool(resolved), "VIOLATIONS.md has resolved entries to validate")
