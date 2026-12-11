@@ -17,6 +17,7 @@ Substrate: Python 3.11+ standard library. No network.
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import date
 from types import SimpleNamespace
@@ -111,6 +112,92 @@ bad_coverage[0] = ("<row>", "malformed", "—")
 check(
     not all(sum(row[0].split(" ", 1)[0] == standard for row in bad_coverage) == 5 for standard in standards),
     "a malformed row cannot conceal a missing standard (vector)",
+)
+
+
+# ENG-STD-006 §2.2: resolved violations retain their date and commit.
+def resolved_statuses(text):
+    entries = re.split(r"^### ENG-V-\d{3}\s*$", text, flags=re.M)[1:]
+    return re.findall(
+        r"^\s*\*{0,2}Status\*{0,2}\s*:\s*(RESOLVED[^\n]*)$",
+        "\n".join(entries),
+        re.M | re.I,
+    )
+
+
+def valid_resolved_status(status):
+    date_match = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", status)
+    commit_match = re.search(r"\b([0-9a-fA-F]{7,40})\b", status)
+    if date_match is None or commit_match is None:
+        return False
+    try:
+        date.fromisoformat(date_match.group(1))
+    except ValueError:
+        return False
+    return (
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{commit_match.group(1)}^{{commit}}"],
+            cwd=os.path.join(HERE, ".."),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
+violation_entries = re.split(r"^### ENG-V-[^\n]+\s*$", violations, flags=re.M)[1:]
+
+
+def valid_violation_entry(entry):
+    fields = ("Rule says", "Repo did", "Severity", "Impact", "Fix", "When", "Status", "Anchor")
+    values = {
+        field: re.search(
+            rf"^\s*{re.escape(field)}\s*:\s*(.*(?:\n(?!\s*(?:{'|'.join(map(re.escape, fields))})\s*:).*)*)",
+            entry,
+            re.M,
+        )
+        for field in fields
+    }
+    return all(match is not None and match.group(1).strip() for match in values.values())
+
+
+check(bool(violation_entries), "VIOLATIONS.md has entries to validate")
+check(
+    all(valid_violation_entry(entry) for entry in violation_entries),
+    f"every violation entry has non-empty required register fields ({len(violation_entries)} entries)",
+)
+missing_field_entry = (
+    "Rule says: rule\nRepo did: action\nSeverity: MEDIUM\nImpact: impact\nFix: fix\nWhen: now\nStatus: OPEN\n"
+)
+check(
+    not valid_violation_entry(missing_field_entry),
+    "a violation entry missing a required field is caught (vector)",
+)
+resolved = resolved_statuses(violations)
+check(bool(resolved), "VIOLATIONS.md has resolved entries to validate")
+check(
+    all(valid_resolved_status(status) for status in resolved),
+    "every resolved violation status records a date and commit (ENG-STD-006 §2.2)",
+)
+missing_commit = "RESOLVED — 2026-12-11"
+check(
+    not valid_resolved_status(missing_commit),
+    "a resolved violation status without a commit is caught (vector)",
+)
+check(
+    not valid_resolved_status("RESOLVED — 2026-02-30, 030ed11"),
+    "a resolved violation status with an impossible date is caught (vector)",
+)
+check(
+    not valid_resolved_status(f"RESOLVED — 2026-11-22, {'0' * 40}"),
+    "a resolved violation status with a non-existent commit is caught (vector)",
+)
+check(
+    resolved_statuses("### ENG-V-999\n  status  : RESOLVED — 2026-11-22, 030ed11\n")
+    == ["RESOLVED — 2026-11-22, 030ed11"],
+    "a resolved status with alternate spacing and capitalization is found (vector)",
 )
 
 
