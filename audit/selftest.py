@@ -79,6 +79,11 @@ def conformance_rows(text):
 
 rows = conformance_rows(conformance)
 check(len(rows) >= 35, f"CONFORMANCE.md read: {len(rows)} ENG-STD rows, five projects x seven standards")
+standards = tuple(f"ENG-STD-{number:03}" for number in range(1, 8))
+check(
+    all(sum(row[0].split(" ", 1)[0] == standard for row in rows) == 5 for standard in standards),
+    "every ENG-STD-001 through ENG-STD-007 has exactly five CONFORMANCE.md rows",
+)
 check(
     all(s in VOCAB for _, s, _ in rows),
     "every CONFORMANCE.md status uses the ENG-STD-006 §2.4 vocabulary",
@@ -92,6 +97,20 @@ check(not all(s in VOCAB for _, s, _ in bad), "a status outside the vocabulary i
 check(
     not all(e and e != "—" for _, s, e in bad if s != "not assessed"),
     "a row that cites no evidence is caught (vector)",
+)
+bad_coverage = conformance_rows(
+    "".join(f"| {standard} Coverage | not assessed | — |\n" for _ in range(5) for standard in standards).replace(
+        "ENG-STD-007 Coverage | not assessed | — |\n", "ENG-STD-001 Coverage | not assessed | — |\n", 1
+    )
+)
+check(
+    not all(sum(row[0].split(" ", 1)[0] == standard for row in bad_coverage) == 5 for standard in standards),
+    "duplicate standard row and omitted standard are caught (vector)",
+)
+bad_coverage[0] = ("<row>", "malformed", "—")
+check(
+    not all(sum(row[0].split(" ", 1)[0] == standard for row in bad_coverage) == 5 for standard in standards),
+    "a malformed row cannot conceal a missing standard (vector)",
 )
 
 
