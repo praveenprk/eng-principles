@@ -93,7 +93,9 @@ check(
     "a row that cites no evidence is caught (vector)",
 )
 
-# Principle checks must remain aligned with their refinements (ENG-DEC-015).
+# Principle phrase checks catch removal or reversal of selected refinement
+# clauses (ENG-DEC-015). They do not establish the complete meaning of either
+# check; review remains necessary.
 principles = open(os.path.join(HERE, "..", "PRINCIPLES.md"), encoding="utf-8").read()
 
 
@@ -147,7 +149,7 @@ p11 = principle_section(principles, "ENG-P-11")
 p11_check = principle_check(p11)
 check(
     p11_check_preserves_refinement(p11_check),
-    "ENG-P-11 check preserves the approval boundary and other-merge evidence",
+    "ENG-P-11 check contains selected approval-boundary and other-merge phrases",
 )
 
 
@@ -157,7 +159,7 @@ def p12_check_preserves_refinement(text):
         r"(?:work done without an open gate|work performed when no gate is open)",
         r"(?:at least|minimum of) HIGH severity",
         r"backfill(?:ed)? honestly",
-        r"CRITICAL.{0,80}known vulnerability.{0,80}released code",
+        r"CRITICAL.{0,40}(?:reserved|restricted|only).{0,80}known vulnerability.{0,80}released code",
     )
 
 
@@ -189,10 +191,10 @@ check(
         principle_check(
             "## ENG-P-12 — Pressure\n"
             "**Check:** Work performed when no gate is open must be recorded as a violation of a minimum of HIGH severity and backfilled honestly. "
-            "CRITICAL applies only to a known vulnerability in released code."
+            "CRITICAL is restricted to a known vulnerability affecting released code."
         )
     ),
-    "principle guards accept equivalent rewordings (vector)",
+    "principle phrase guards accept selected equivalent rewordings (vector)",
 )
 
 secret = "SECRET-EVIDENCE-TEXT"
