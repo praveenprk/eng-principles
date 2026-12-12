@@ -188,6 +188,25 @@ check(
     all(valid_violation_entry(entry) for entry in violation_entries),
     f"every violation entry has non-empty required register fields ({len(violation_entries)} entries)",
 )
+
+
+def violation_statuses(text):
+    entries = re.split(r"^### ENG-V-\d{3}\s*$", text, flags=re.M)[1:]
+    return re.findall(r"^\s*Status\s*:\s*(\S+)", "\n".join(entries), re.M | re.I)
+
+
+VIOLATION_STATUSES = {"OPEN", "PARTIALLY_RESOLVED", "RESOLVED"}
+statuses = violation_statuses(violations)
+check(
+    bool(statuses) and all(status.upper() in VIOLATION_STATUSES for status in statuses),
+    "every violation status uses the ENG-STD-006 §2.4 vocabulary",
+)
+closed_status = "### ENG-V-999\nStatus: CLOSED\n"
+check(
+    not all(status.upper() in VIOLATION_STATUSES for status in violation_statuses(closed_status)),
+    "an unrecognized violation status is rejected (vector)",
+)
+
 duplicate_violation_ids = "### ENG-V-001\nEntry one\n### ENG-V-001\nEntry two\n"
 check(
     not unique_violation_ids(duplicate_violation_ids),
