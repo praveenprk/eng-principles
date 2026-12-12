@@ -269,6 +269,10 @@ check(
     "a resolved violation status with an impossible date is caught (vector)",
 )
 check(
+    valid_resolved_status("RESOLVED — 2026-02-28, 030ed11"),
+    "a resolved violation status with a valid ISO date is accepted (vector)",
+)
+check(
     not valid_resolved_status(f"RESOLVED — 2026-11-22, {'0' * 40}"),
     "a resolved violation status with a non-existent commit is caught (vector)",
 )
