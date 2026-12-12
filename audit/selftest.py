@@ -179,6 +179,14 @@ def valid_violation_entry(entry):
     )
 
 
+VIOLATION_SEVERITIES = {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
+
+
+def violation_severities(text):
+    entries = re.split(r"^### ENG-V-\d{3}\s*$", text, flags=re.M)[1:]
+    return re.findall(r"^\s*Severity\s*:\s*(\S+)", "\n".join(entries), re.M | re.I)
+
+
 check(bool(violation_entries), "VIOLATIONS.md has entries to validate")
 check(
     len(violation_headings) == len(violation_entries) and unique_violation_ids(violations),
@@ -187,6 +195,16 @@ check(
 check(
     all(valid_violation_entry(entry) for entry in violation_entries),
     f"every violation entry has non-empty required register fields ({len(violation_entries)} entries)",
+)
+severities = violation_severities(violations)
+check(
+    bool(severities) and all(severity in VIOLATION_SEVERITIES for severity in severities),
+    "every violation severity uses the ENG-STD-006 §2.3 vocabulary",
+)
+urgent_severity = "### ENG-V-999\nSeverity: URGENT — ENG-STD-006 §2.3 c: source\n"
+check(
+    not all(severity in VIOLATION_SEVERITIES for severity in violation_severities(urgent_severity)),
+    "an unrecognized violation severity is rejected (vector)",
 )
 
 
@@ -230,7 +248,7 @@ check(
 check(
     not valid_violation_entry(
         "Rule says: rule\nRepo did: action\n"
-        "Severity: EXTREME — ENG-STD-006 §2.3 c: source\nImpact: impact\n"
+        "Severity: URGENT — ENG-STD-006 §2.3 c: source\nImpact: impact\n"
         "Fix: fix\nWhen: now\nStatus: OPEN\nAnchor: anchor\n"
     ),
     "an unknown violation severity is caught (vector)",
