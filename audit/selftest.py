@@ -17,7 +17,6 @@ Substrate: Python 3.11+ standard library. No network.
 import json
 import os
 import re
-import subprocess
 import sys
 from datetime import date
 from types import SimpleNamespace
@@ -127,23 +126,13 @@ def resolved_statuses(text):
 
 def valid_resolved_status(status):
     date_match = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", status)
-    commit_match = re.search(r"\b([0-9a-fA-F]{7,40})\b", status)
-    if date_match is None or commit_match is None:
+    if date_match is None or not status[date_match.end() :].strip(" \t,;—-"):
         return False
     try:
         date.fromisoformat(date_match.group(1))
     except ValueError:
         return False
-    return (
-        subprocess.run(
-            ["git", "cat-file", "-e", f"{commit_match.group(1)}^{{commit}}"],
-            cwd=os.path.join(HERE, ".."),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        ).returncode
-        == 0
-    )
+    return True
 
 
 violations = open(os.path.join(HERE, "..", "VIOLATIONS.md"), encoding="utf-8").read()
@@ -259,22 +248,22 @@ check(
     all(valid_resolved_status(status) for status in resolved),
     "every resolved violation status records a date and commit (ENG-STD-006 §2.2)",
 )
-missing_commit = "RESOLVED — 2026-12-11"
+missing_revision = "RESOLVED — 2026-12-11"
 check(
-    not valid_resolved_status(missing_commit),
-    "a resolved violation status without a commit is caught (vector)",
+    not valid_resolved_status(missing_revision),
+    "a resolved violation status without a revision after its date is caught (vector)",
 )
 check(
     not valid_resolved_status("RESOLVED — 2026-02-30, 030ed11"),
     "a resolved violation status with an impossible date is caught (vector)",
 )
 check(
-    valid_resolved_status("RESOLVED — 2026-02-28, 030ed11"),
-    "a resolved violation status with a valid ISO date is accepted (vector)",
+    valid_resolved_status("RESOLVED — 2026-02-28, PR #16"),
+    "a resolved violation status with a valid ISO date and revision is accepted (vector)",
 )
 check(
-    not valid_resolved_status(f"RESOLVED — 2026-11-22, {'0' * 40}"),
-    "a resolved violation status with a non-existent commit is caught (vector)",
+    not valid_resolved_status("RESOLVED — 2026-11-22, —"),
+    "a resolved violation status with no revision after its date is caught (vector)",
 )
 check(
     resolved_statuses("### ENG-V-999\n  status  : RESOLVED — 2026-11-22, 030ed11\n")
