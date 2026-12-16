@@ -167,17 +167,29 @@ check(
 )
 
 
-def maturity_fixture(level="L1", read="2026-12-10", evidence="evidence", blocker="blocked"):
+def maturity_fixture(
+    deliverable="eng-principles audit",
+    level="L1",
+    read="2026-12-10",
+    evidence="evidence",
+    blocker="blocked",
+):
     return maturity_rows(
         "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
         "|-------------|------|-------|------|-------------------|-----------------------|\n"
-        f"| fixture | software | {level} | {read} | {evidence} | {blocker} |\n"
+        f"| {deliverable} | software | {level} | {read} | {evidence} | {blocker} |\n"
     )
 
 
 check(not valid_maturity_rows(maturity_fixture(evidence="")), "an empty maturity evidence cell is caught (vector)")
 check(not valid_maturity_rows(maturity_fixture(read="2026-02-30")), "an invalid ISO calendar date is caught (vector)")
 check(not valid_maturity_rows(maturity_fixture(blocker="")), "an empty maturity blocker is caught (vector)")
+check(
+    maturity_names_latest_run(
+        maturity_fixture(evidence=f"audit/runs/{latest_run}.json"), f"audit/runs/{latest_run}.json"
+    ),
+    "the latest run record in the eng-principles audit Maturity row is accepted (vector)",
+)
 check(
     not maturity_names_latest_run(
         maturity_fixture(evidence=f"audit/runs/{min(run_dates)}.json"), f"audit/runs/{latest_run}.json"
