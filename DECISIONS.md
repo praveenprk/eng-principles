@@ -709,14 +709,24 @@ Status  : ACCEPTED (governor, 2026-12-09)
 
 ## ENG-DEC-025 — Correct ENG-P-11's stale summary check
 
-Date    : 2026-12-10
-Refs    : ENG-P-11; ENG-DEC-015; ENG-STD-005 §§2.3, 2.6
-Decision: Correct ENG-P-11's summary check to match the existing refinement
-          in ENG-DEC-015 and ENG-STD-005 §§2.3, 2.6: releases,
-          security-related merges, and hardware sign-offs carry a named
-          human approver; other merges into `main` carry passed required
-          checks, no open question, and traceability to a named human
-          accountable for the line. The rule is unchanged.
-Reason  : The summary check was stale and omitted the distinction already
-          recorded by the refinement.
-Status  : ACCEPTED
+Date    : 2026-12-10 (clarified 2026-12-17)
+Refs    : ENG-P-11; ENG-DEC-015 (Q-005; governor ruling, PR #13,
+          2026-11-22); ENG-STD-005 §§2.3, 2.6
+Decision: Clarify ENG-P-11's Check to state the existing ENG-DEC-015 ruling:
+          releases, security-related merges, and hardware sign-offs carry a
+          named human approver; other merges into `main` carry passed
+          required checks, no open question, and traceability to a named
+          human accountable for the line. This changes the Check's wording,
+          not the rule established by the governor's Q-005 ruling.
+Reason  : The old Check's summary was stale and obscured the distinction
+          established by ENG-DEC-015.
+Bar     : Evidence is not lower: required checks must pass and leave evidence
+          for the merge; the governor's Q-005 ruling records why this gate
+          replaces a human approver for ordinary `main` merges. Traceability
+          is not lower: every such merge must trace to a named human
+          accountable for the line. Accountability is not lower: that named
+          human remains answerable for the line, while releases,
+          security-related merges, and hardware sign-offs retain a named
+          human approver.
+Status  : ACCEPTED under the governor's ENG-DEC-015 / Q-005 ruling (PR #13,
+          2026-11-22); no new policy judgment is made here.
