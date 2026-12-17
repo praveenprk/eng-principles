@@ -27,7 +27,7 @@ the short version.
 ## Your pull request
 
 - **Branch:** `type/ANCHOR-description`, from `main`. Never commit to `main`.
-- **Title and every commit:** `type(scope): description — ANCHOR`.
+- **Title and commits:** `type(scope): description — ANCHOR`. The shared check permits the narrowly defined Dependabot bump exception in ENG-DEC-021; all other commits must use the anchored format.
   - Types: feat, fix, test, refactor, docs, chore, design, and `ci` for workflow changes (this repository adds it; ENG-STD-005 §1.2).
   - An anchor is a register entry that exists: `ENG-DEC-016`, `ENG-STD-009`,
     `ENG-P-14`, `Q-016`.
