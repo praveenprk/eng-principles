@@ -15,6 +15,7 @@ Substrate: Python 3.11+ standard library. No network.
 """
 
 import json
+import glob
 import os
 import re
 import sys
@@ -148,18 +149,53 @@ check(
     "every Maturity row has six non-empty fields, an L0-L6 level, and a valid ISO date",
 )
 
+run_dates = [
+    match.group(1)
+    for path in glob.glob(os.path.join(HERE, "runs", "*.json"))
+    if (match := re.fullmatch(r"(\d{4}-\d{2}-\d{2})\.json", os.path.basename(path)))
+]
+latest_run = max(run_dates)
 
-def maturity_fixture(level="L1", read="2026-12-10", evidence="evidence", blocker="blocked"):
+
+def maturity_names_latest_run(rows, latest):
+    return any(row[0] == "eng-principles audit" and latest in row[4] for row in rows if len(row) == 6)
+
+
+check(
+    maturity_names_latest_run(maturity, f"audit/runs/{latest_run}.json"),
+    f"eng-principles audit Maturity row cites latest run record ({latest_run})",
+)
+
+
+def maturity_fixture(
+    deliverable="eng-principles audit",
+    level="L1",
+    read="2026-12-10",
+    evidence="evidence",
+    blocker="blocked",
+):
     return maturity_rows(
         "| Deliverable | Kind | Level | Read | Evidence (commit) | Blocks the next level |\n"
         "|-------------|------|-------|------|-------------------|-----------------------|\n"
-        f"| fixture | software | {level} | {read} | {evidence} | {blocker} |\n"
+        f"| {deliverable} | software | {level} | {read} | {evidence} | {blocker} |\n"
     )
 
 
 check(not valid_maturity_rows(maturity_fixture(evidence="")), "an empty maturity evidence cell is caught (vector)")
 check(not valid_maturity_rows(maturity_fixture(read="2026-02-30")), "an invalid ISO calendar date is caught (vector)")
 check(not valid_maturity_rows(maturity_fixture(blocker="")), "an empty maturity blocker is caught (vector)")
+check(
+    maturity_names_latest_run(
+        maturity_fixture(evidence=f"audit/runs/{latest_run}.json"), f"audit/runs/{latest_run}.json"
+    ),
+    "the latest run record in the eng-principles audit Maturity row is accepted (vector)",
+)
+check(
+    not maturity_names_latest_run(
+        maturity_fixture(evidence=f"audit/runs/{min(run_dates)}.json"), f"audit/runs/{latest_run}.json"
+    ),
+    "an older run record in the eng-principles audit Maturity row is rejected (vector)",
+)
 
 secret = "SECRET-EVIDENCE-TEXT"
 
