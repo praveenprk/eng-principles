@@ -1,0 +1,783 @@
+{
+ "generated": "2026-12-21T13:28Z",
+ "projects": [
+  {
+   "name": "phasectl",
+   "url": "https://github.com/praveenprk/phasectl",
+   "kinds": [
+    "python"
+   ],
+   "private": false,
+   "readable": true,
+   "head": "d85fda0",
+   "must": [
+    19,
+    19
+   ],
+   "should": [
+    8,
+    8
+   ],
+   "gaps": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0
+   },
+   "checks": [
+    {
+     "id": "readme",
+     "group": "Front door",
+     "title": "README",
+     "level": "MUST",
+     "ref": "OpenSSF BP: description, interact",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: description_good",
+     "status": "pass",
+     "evidence": "README.md"
+    },
+    {
+     "id": "license",
+     "group": "Front door",
+     "title": "OSI licence, detected",
+     "level": "MUST",
+     "ref": "OpenSSF BP: floss_license",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF Scorecard: License (Low)",
+     "status": "pass",
+     "evidence": "LICENSE (MIT)"
+    },
+    {
+     "id": "contributing",
+     "group": "Front door",
+     "title": "CONTRIBUTING",
+     "level": "MUST",
+     "ref": "OpenSSF BP: contribution",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: contribution",
+     "status": "pass",
+     "evidence": "CONTRIBUTING.md"
+    },
+    {
+     "id": "coc",
+     "group": "Front door",
+     "title": "Code of conduct",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours (OpenSSF BP silver only)",
+     "status": "pass",
+     "evidence": "CODE_OF_CONDUCT.md"
+    },
+    {
+     "id": "security",
+     "group": "Front door",
+     "title": "SECURITY.md (private reporting)",
+     "level": "MUST",
+     "ref": "OpenSSF BP: vulnerability_report_process",
+     "severity": "HIGH",
+     "severity_basis": "security floor (Scorecard: Security-Policy, Medium)",
+     "status": "pass",
+     "evidence": "SECURITY.md"
+    },
+    {
+     "id": "issue_tpl",
+     "group": "Front door",
+     "title": "Issue templates",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": ".github/ISSUE_TEMPLATE/rule_change.yml"
+    },
+    {
+     "id": "pr_tpl",
+     "group": "Front door",
+     "title": "PR template",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": ".github/pull_request_template.md"
+    },
+    {
+     "id": "about",
+     "group": "Front door",
+     "title": "Description and topics",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "description and 9 topics"
+    },
+    {
+     "id": "agents",
+     "group": "Change control",
+     "title": "AGENTS.md",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §6",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "AGENTS.md"
+    },
+    {
+     "id": "rules",
+     "group": "Change control",
+     "title": "Default branch protected",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §2.2; ISO/IEC/IEEE 12207 6.3.5",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Branch-Protection (High)",
+     "status": "pass",
+     "evidence": "ruleset: deletion, non_fast_forward, pull_request"
+    },
+    {
+     "id": "commit_check",
+     "group": "Change control",
+     "title": "Shared commit check required",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §1.5 (ENG-DEC-009)",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "shared check, pinned and required"
+    },
+    {
+     "id": "registers",
+     "group": "Change control",
+     "title": "Decisions, violations, ICS",
+     "level": "MUST",
+     "ref": "ENG-STD-006",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "decisions, violations, ICS"
+    },
+    {
+     "id": "ci",
+     "group": "Quality",
+     "title": "CI on every PR",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test_continuous_integration",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF Scorecard: CI-Tests (Low)",
+     "status": "pass",
+     "evidence": ".github/workflows/ci.yml, .github/workflows/claude.yml, .github/workflows/commit-check.yml"
+    },
+    {
+     "id": "ci_green",
+     "group": "Quality",
+     "title": "CI green on default branch",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test",
+     "severity": "HIGH",
+     "severity_basis": "ours: a red default branch can ship broken behaviour",
+     "status": "pass",
+     "evidence": "7 checks green on main HEAD"
+    },
+    {
+     "id": "required",
+     "group": "Quality",
+     "title": "Build/test checks required to merge",
+     "level": "MUST",
+     "ref": "ENG-STD-004 §6; OpenSSF Scorecard: Branch-Protection",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Branch-Protection (High)",
+     "status": "pass",
+     "evidence": "required: hooks-test, lint, shell-lint, test (3.11), test (3.13)"
+    },
+    {
+     "id": "tests",
+     "group": "Quality",
+     "title": "Automated tests",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test; ISO/IEC/IEEE 29119",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: test",
+     "status": "pass",
+     "evidence": "e.g. tests/field/sitecustomize.py"
+    },
+    {
+     "id": "fmt_lint",
+     "group": "Quality",
+     "title": "Formatter and linter in CI, per language detected",
+     "level": "MUST",
+     "ref": "ENG-STD-004 §0, §6.1; OpenSSF BP: warnings",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: warnings",
+     "status": "pass",
+     "evidence": "Shell (e.g. scripts/field-test.sh), Python (e.g. src/phasectl/__init__.py); in CI: Python: ruff format/black, Python: ruff/flake8/pylint, Shell: shfmt, Shell: shellcheck"
+    },
+    {
+     "id": "dependabot",
+     "group": "Security",
+     "title": "Automated dependency updates",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Dependency-Update-Tool",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Dependency-Update-Tool (High)",
+     "status": "pass",
+     "evidence": ".github/dependabot.yml"
+    },
+    {
+     "id": "pinned",
+     "group": "Security",
+     "title": "Actions pinned to a commit",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Pinned-Dependencies",
+     "severity": "HIGH",
+     "severity_basis": "security floor (Scorecard: Pinned-Dependencies, Medium)",
+     "status": "pass",
+     "evidence": "13 actions pinned"
+    },
+    {
+     "id": "perms",
+     "group": "Security",
+     "title": "Least-privilege workflow token",
+     "level": "MUST",
+     "ref": "OpenSSF Scorecard: Token-Permissions",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Token-Permissions (High)",
+     "status": "pass",
+     "evidence": "top-level permissions in every workflow"
+    },
+    {
+     "id": "supply",
+     "group": "Security",
+     "title": "Dependency vulnerability audit",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Vulnerabilities",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Vulnerabilities (High); CRITICAL if a known vulnerability is present",
+     "status": "pass",
+     "evidence": "dependency audit in CI"
+    },
+    {
+     "id": "changelog",
+     "group": "Versioning",
+     "title": "CHANGELOG",
+     "level": "MUST",
+     "ref": "Keep a Changelog 1.1.0; OpenSSF BP: release_notes",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: release_notes",
+     "status": "pass",
+     "evidence": "CHANGELOG.md"
+    },
+    {
+     "id": "semver",
+     "group": "Versioning",
+     "title": "SemVer release tags",
+     "level": "MUST",
+     "ref": "SemVer 2.0.0; ENG-STD-005 §5.1",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF BP SUGGESTED: version_semver",
+     "status": "pass",
+     "evidence": "2 SemVer tags, latest v0.2.0"
+    },
+    {
+     "id": "releases",
+     "group": "Versioning",
+     "title": "Release page per tag",
+     "level": "SHOULD",
+     "ref": "OpenSSF BP: release_notes",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "release page for each of 2 tags"
+    },
+    {
+     "id": "signed",
+     "group": "Versioning",
+     "title": "Latest tag signed",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §5.1; OpenSSF Scorecard: Signed-Releases",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Signed-Releases (High)",
+     "status": "pass",
+     "evidence": "v0.2.0 signed and verified"
+    },
+    {
+     "id": "cargo_meta",
+     "group": "Rust",
+     "title": "Cargo.toml metadata complete",
+     "level": "MUST",
+     "ref": "Rust API Guidelines C-METADATA",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    },
+    {
+     "id": "msrv",
+     "group": "Rust",
+     "title": "MSRV declared and tested",
+     "level": "MUST",
+     "ref": "Rust API Guidelines; cargo rust-version",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    },
+    {
+     "id": "docs",
+     "group": "Rust",
+     "title": "Public API documented (missing_docs)",
+     "level": "SHOULD",
+     "ref": "Rust API Guidelines C-CRATE-DOC",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    },
+    {
+     "id": "pyproject",
+     "group": "Python",
+     "title": "pyproject metadata complete",
+     "level": "MUST",
+     "ref": "PEP 621",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "pyproject.toml: name, version, description, readme, license, requires-python, urls"
+    },
+    {
+     "id": "py_min",
+     "group": "Python",
+     "title": "Minimum Python tested in CI",
+     "level": "MUST",
+     "ref": "PEP 621 requires-python",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "CI tests Python 3.11 (the minimum)"
+    },
+    {
+     "id": "bcp14",
+     "group": "Specification",
+     "title": "BCP 14 keywords (RFC 2119 + 8174)",
+     "level": "MUST",
+     "ref": "IETF BCP 14",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    },
+    {
+     "id": "seccons",
+     "group": "Specification",
+     "title": "Security Considerations",
+     "level": "MUST",
+     "ref": "IETF RFC 3552",
+     "severity": "HIGH",
+     "severity_basis": "security floor (RFC 3552)",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    },
+    {
+     "id": "trace",
+     "group": "Specification",
+     "title": "Requirements trace to tests",
+     "level": "MUST",
+     "ref": "ISO/IEC/IEEE 29148 (traceability)",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to python"
+    }
+   ]
+  },
+  {
+   "name": "eng-principles",
+   "url": "https://github.com/praveenprk/eng-principles",
+   "kinds": [
+    "standards"
+   ],
+   "private": false,
+   "readable": true,
+   "head": "ffe6f97",
+   "must": [
+    14,
+    14
+   ],
+   "should": [
+    6,
+    6
+   ],
+   "gaps": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0
+   },
+   "checks": [
+    {
+     "id": "readme",
+     "group": "Front door",
+     "title": "README",
+     "level": "MUST",
+     "ref": "OpenSSF BP: description, interact",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: description_good",
+     "status": "pass",
+     "evidence": "README.md"
+    },
+    {
+     "id": "license",
+     "group": "Front door",
+     "title": "OSI licence, detected",
+     "level": "MUST",
+     "ref": "OpenSSF BP: floss_license",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF Scorecard: License (Low)",
+     "status": "pass",
+     "evidence": "LICENSE (Apache-2.0)"
+    },
+    {
+     "id": "contributing",
+     "group": "Front door",
+     "title": "CONTRIBUTING",
+     "level": "MUST",
+     "ref": "OpenSSF BP: contribution",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: contribution",
+     "status": "pass",
+     "evidence": "CONTRIBUTING.md"
+    },
+    {
+     "id": "coc",
+     "group": "Front door",
+     "title": "Code of conduct",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours (OpenSSF BP silver only)",
+     "status": "pass",
+     "evidence": "CODE_OF_CONDUCT.md"
+    },
+    {
+     "id": "security",
+     "group": "Front door",
+     "title": "SECURITY.md (private reporting)",
+     "level": "MUST",
+     "ref": "OpenSSF BP: vulnerability_report_process",
+     "severity": "HIGH",
+     "severity_basis": "security floor (Scorecard: Security-Policy, Medium)",
+     "status": "pass",
+     "evidence": "SECURITY.md"
+    },
+    {
+     "id": "issue_tpl",
+     "group": "Front door",
+     "title": "Issue templates",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": ".github/ISSUE_TEMPLATE/rule_change.yml"
+    },
+    {
+     "id": "pr_tpl",
+     "group": "Front door",
+     "title": "PR template",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": ".github/pull_request_template.md"
+    },
+    {
+     "id": "about",
+     "group": "Front door",
+     "title": "Description and topics",
+     "level": "SHOULD",
+     "ref": "GitHub community standards",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "description and 5 topics"
+    },
+    {
+     "id": "agents",
+     "group": "Change control",
+     "title": "AGENTS.md",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §6",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "AGENTS.md"
+    },
+    {
+     "id": "rules",
+     "group": "Change control",
+     "title": "Default branch protected",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §2.2; ISO/IEC/IEEE 12207 6.3.5",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Branch-Protection (High)",
+     "status": "pass",
+     "evidence": "ruleset: deletion, non_fast_forward, pull_request"
+    },
+    {
+     "id": "commit_check",
+     "group": "Change control",
+     "title": "Shared commit check required",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §1.5 (ENG-DEC-009)",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "shared check, pinned and required"
+    },
+    {
+     "id": "registers",
+     "group": "Change control",
+     "title": "Decisions, violations, ICS",
+     "level": "MUST",
+     "ref": "ENG-STD-006",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "pass",
+     "evidence": "decisions, violations, ICS"
+    },
+    {
+     "id": "ci",
+     "group": "Quality",
+     "title": "CI on every PR",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test_continuous_integration",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF Scorecard: CI-Tests (Low)",
+     "status": "pass",
+     "evidence": ".github/workflows/claude.yml, .github/workflows/commit-check.yml, .github/workflows/governance.yml"
+    },
+    {
+     "id": "ci_green",
+     "group": "Quality",
+     "title": "CI green on default branch",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test",
+     "severity": "HIGH",
+     "severity_basis": "ours: a red default branch can ship broken behaviour",
+     "status": "pass",
+     "evidence": "9 checks green on main HEAD"
+    },
+    {
+     "id": "required",
+     "group": "Quality",
+     "title": "Build/test checks required to merge",
+     "level": "MUST",
+     "ref": "ENG-STD-004 §6; OpenSSF Scorecard: Branch-Protection",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Branch-Protection (High)",
+     "status": "pass",
+     "evidence": "required: audit-selftest, hooks-test, lint"
+    },
+    {
+     "id": "tests",
+     "group": "Quality",
+     "title": "Automated tests",
+     "level": "MUST",
+     "ref": "OpenSSF BP: test; ISO/IEC/IEEE 29119",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: test",
+     "status": "pass",
+     "evidence": "e.g. hooks/test"
+    },
+    {
+     "id": "fmt_lint",
+     "group": "Quality",
+     "title": "Formatter and linter in CI, per language detected",
+     "level": "MUST",
+     "ref": "ENG-STD-004 §0, §6.1; OpenSSF BP: warnings",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: warnings",
+     "status": "pass",
+     "evidence": "Python (e.g. audit/audit.py), Shell (e.g. hooks/check-pr); in CI: Python: ruff format/black, Python: ruff/flake8/pylint, Shell: shfmt, Shell: shellcheck"
+    },
+    {
+     "id": "dependabot",
+     "group": "Security",
+     "title": "Automated dependency updates",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Dependency-Update-Tool",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Dependency-Update-Tool (High)",
+     "status": "pass",
+     "evidence": ".github/dependabot.yml"
+    },
+    {
+     "id": "pinned",
+     "group": "Security",
+     "title": "Actions pinned to a commit",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Pinned-Dependencies",
+     "severity": "HIGH",
+     "severity_basis": "security floor (Scorecard: Pinned-Dependencies, Medium)",
+     "status": "pass",
+     "evidence": "20 actions pinned"
+    },
+    {
+     "id": "perms",
+     "group": "Security",
+     "title": "Least-privilege workflow token",
+     "level": "MUST",
+     "ref": "OpenSSF Scorecard: Token-Permissions",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Token-Permissions (High)",
+     "status": "pass",
+     "evidence": "top-level permissions in every workflow"
+    },
+    {
+     "id": "supply",
+     "group": "Security",
+     "title": "Dependency vulnerability audit",
+     "level": "SHOULD",
+     "ref": "OpenSSF Scorecard: Vulnerabilities",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Vulnerabilities (High); CRITICAL if a known vulnerability is present",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "changelog",
+     "group": "Versioning",
+     "title": "CHANGELOG",
+     "level": "MUST",
+     "ref": "Keep a Changelog 1.1.0; OpenSSF BP: release_notes",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF BP MUST: release_notes",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "semver",
+     "group": "Versioning",
+     "title": "SemVer release tags",
+     "level": "MUST",
+     "ref": "SemVer 2.0.0; ENG-STD-005 §5.1",
+     "severity": "LOW",
+     "severity_basis": "OpenSSF BP SUGGESTED: version_semver",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "releases",
+     "group": "Versioning",
+     "title": "Release page per tag",
+     "level": "SHOULD",
+     "ref": "OpenSSF BP: release_notes",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "signed",
+     "group": "Versioning",
+     "title": "Latest tag signed",
+     "level": "MUST",
+     "ref": "ENG-STD-005 §5.1; OpenSSF Scorecard: Signed-Releases",
+     "severity": "HIGH",
+     "severity_basis": "OpenSSF Scorecard: Signed-Releases (High)",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "cargo_meta",
+     "group": "Rust",
+     "title": "Cargo.toml metadata complete",
+     "level": "MUST",
+     "ref": "Rust API Guidelines C-METADATA",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "msrv",
+     "group": "Rust",
+     "title": "MSRV declared and tested",
+     "level": "MUST",
+     "ref": "Rust API Guidelines; cargo rust-version",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "docs",
+     "group": "Rust",
+     "title": "Public API documented (missing_docs)",
+     "level": "SHOULD",
+     "ref": "Rust API Guidelines C-CRATE-DOC",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "pyproject",
+     "group": "Python",
+     "title": "pyproject metadata complete",
+     "level": "MUST",
+     "ref": "PEP 621",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "py_min",
+     "group": "Python",
+     "title": "Minimum Python tested in CI",
+     "level": "MUST",
+     "ref": "PEP 621 requires-python",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "bcp14",
+     "group": "Specification",
+     "title": "BCP 14 keywords (RFC 2119 + 8174)",
+     "level": "MUST",
+     "ref": "IETF BCP 14",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "seccons",
+     "group": "Specification",
+     "title": "Security Considerations",
+     "level": "MUST",
+     "ref": "IETF RFC 3552",
+     "severity": "HIGH",
+     "severity_basis": "security floor (RFC 3552)",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    },
+    {
+     "id": "trace",
+     "group": "Specification",
+     "title": "Requirements trace to tests",
+     "level": "MUST",
+     "ref": "ISO/IEC/IEEE 29148 (traceability)",
+     "severity": "MEDIUM",
+     "severity_basis": "ours",
+     "status": "n/a",
+     "evidence": "does not apply to standards"
+    }
+   ]
+  }
+ ]
+}
